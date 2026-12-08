@@ -5,11 +5,14 @@ import StatCard from './components/StatCard';
 import RecentPatients from './components/RecentPatients';
 import UpcomingAppointments from './components/UpcomingAppointments';
 import PatientTable from './components/PatientTable';
+import PatientForm from './components/PatientForm';
 import initialPatients from './data/patients'; //data
 
 const App = () => {
   const [activeTab, setActiveTab] = useState('Dashboard');
   const [patients, setPatients] = useState(initialPatients);
+  const [nextId, setNextId] = useState(initialPatients.length + 1);
+  const [showForm, setShowForm] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [genderFilter, setGenderFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -28,7 +31,7 @@ const App = () => {
 
     return searchMatches && genderMatches && statusMatches;
   });
-  
+
   const sortedPatients = [...visiblePatients];
 
   if (sortBy === 'name-asc') {
@@ -44,6 +47,23 @@ const App = () => {
       (a, b) => new Date(a.registrationDate) - new Date(b.registrationDate)
     );
   }
+
+  const handleDeletePatient = (id) => {
+    const updatedPatients = patients.filter((patient) => patient.id !== id);
+    setPatients(updatedPatients);
+  };
+
+  const handleAddPatient = (newPatientData) => {
+    const formattedId = 'P' + String(nextId).padStart(3, '0');
+    const newPatient = {
+      id: formattedId,
+      ...newPatientData,
+    };
+
+    setPatients([newPatient, ...patients]);
+    setNextId(nextId + 1);
+    setShowForm(false);
+  };
 
   return (
     <div className='dashboard'>
@@ -78,7 +98,24 @@ const App = () => {
             </>
           ) : (
             <div className='panel'>
-              <h2>Patients ({sortedPatients.length})</h2>
+              <div className='panel-header'>
+                <h2>Patients ({sortedPatients.length})</h2>
+                <button
+                  type='button'
+                  className='btn-primary'
+                  onClick={() => setShowForm(true)}
+                >
+                  + Add Patient
+                </button>
+              </div>
+
+              {showForm && (
+                <PatientForm
+                  onAddPatient={handleAddPatient}
+                  onCancel={() => setShowForm(false)}
+                />
+              )}
+
               <div className='controls'>
                 <input
                   type='text'
@@ -119,7 +156,10 @@ const App = () => {
                   <option value='date-asc'> Oldest First</option>
                 </select>
               </div>
-              <PatientTable patients={sortedPatients} />
+              <PatientTable
+                onDelete={handleDeletePatient}
+                patients={sortedPatients}
+              />
             </div>
           )}
         </div>
