@@ -202,6 +202,13 @@ body {
   background-color: rgba(103, 144, 181, 0.08);
 }
 
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: #64748b;
+  font-size: 14px;
+}
+
 /* Responsive Top Navbar on Small Screens */
 @media (max-width: 768px) {
   .dashboard {

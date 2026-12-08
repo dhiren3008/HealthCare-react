@@ -1,4 +1,12 @@
 const PatientTable = (props) => {
+  if (props.patients.length === 0) {
+    return (
+      <div className='empty-state'>
+        <p>No patients found.</p>
+      </div>
+    );
+  }
+
   return (
     <div className='table-wrapper'>
       <table className='patient-table'>
