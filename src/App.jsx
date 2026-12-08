@@ -4,9 +4,12 @@ import Header from './components/Header';
 import StatCard from './components/StatCard';
 import RecentPatients from './components/RecentPatients';
 import UpcomingAppointments from './components/UpcomingAppointments';
+import PatientTable from './components/PatientTable';
+import initialPatients from './data/patients'; //data
 
 const App = () => {
   const [activeTab, setActiveTab] = useState('Dashboard');
+  const [patients, setPatients] = useState(initialPatients);
 
   return (
     <div className='dashboard'>
@@ -41,8 +44,8 @@ const App = () => {
             </>
           ) : (
             <div className='panel'>
-              <h2>Patients</h2>
-              <p>Patient listing and management will be built here next.</p>
+              <h2>Patients ({patients.length})</h2>
+              <PatientTable patients={patients} />
             </div>
           )}
         </div>

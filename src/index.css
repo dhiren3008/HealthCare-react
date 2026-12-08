@@ -173,6 +173,35 @@ body {
   background-color: rgba(103, 144, 181, 0.08);
 }
 
+/* Patient Table */
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.patient-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+
+.patient-table th,
+.patient-table td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #cbd5e1;
+  font-size: 14px;
+}
+
+.patient-table th {
+  background-color: #f1f5f9;
+  color: #131b46;
+  font-weight: 600;
+}
+
+.patient-table tbody tr:hover {
+  background-color: rgba(103, 144, 181, 0.08);
+}
+
 /* Responsive Top Navbar on Small Screens */
 @media (max-width: 768px) {
   .dashboard {
