@@ -221,6 +221,7 @@ body {
 .controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -258,6 +259,10 @@ body {
   color: #1e293b;
   cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.filter-select:hover {
+  border-color: #94a3b8;
 }
 
 .filter-select:focus {

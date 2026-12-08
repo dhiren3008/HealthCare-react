@@ -13,6 +13,7 @@ const App = () => {
   const [searchText, setSearchText] = useState('');
   const [genderFilter, setGenderFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [sortBy, setSortBy] = useState('none');
 
   const query = searchText.trim().toLowerCase();
   const visiblePatients = patients.filter((patient) => {
@@ -27,6 +28,22 @@ const App = () => {
 
     return searchMatches && genderMatches && statusMatches;
   });
+  
+  const sortedPatients = [...visiblePatients];
+
+  if (sortBy === 'name-asc') {
+    sortedPatients.sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sortBy === 'name-desc') {
+    sortedPatients.sort((a, b) => b.name.localeCompare(a.name));
+  } else if (sortBy === 'date-desc') {
+    sortedPatients.sort(
+      (a, b) => new Date(b.registrationDate) - new Date(a.registrationDate)
+    );
+  } else if (sortBy === 'date-asc') {
+    sortedPatients.sort(
+      (a, b) => new Date(a.registrationDate) - new Date(b.registrationDate)
+    );
+  }
 
   return (
     <div className='dashboard'>
@@ -61,7 +78,7 @@ const App = () => {
             </>
           ) : (
             <div className='panel'>
-              <h2>Patients ({visiblePatients.length})</h2>
+              <h2>Patients ({sortedPatients.length})</h2>
               <div className='controls'>
                 <input
                   type='text'
@@ -90,8 +107,19 @@ const App = () => {
                   <option value='Admitted'>Admitted</option>
                   <option value='Discharged'>Discharged</option>
                 </select>
+                <select
+                  className='filter-select'
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                >
+                  <option value='none'>Sort: Default</option>
+                  <option value='name-asc'> Name(A-Z)</option>
+                  <option value='name-desc'> Name(Z-A)</option>
+                  <option value='date-desc'> Newest First</option>
+                  <option value='date-asc'> Oldest First</option>
+                </select>
               </div>
-              <PatientTable patients={visiblePatients} />
+              <PatientTable patients={sortedPatients} />
             </div>
           )}
         </div>
