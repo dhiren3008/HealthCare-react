@@ -1,4 +1,4 @@
-const Sidebar = () => {
+const Sidebar = (props) => {
   return (
     <div className='sidebar'>
       <div className='brand-logo'>
@@ -6,8 +6,18 @@ const Sidebar = () => {
         <span>HealthCare</span>
       </div>
       <ul>
-        <li className='active'>Dashboard</li>
-        <li>Patients</li>
+        <li
+          className={props.activeTab === 'Dashboard' ? 'active' : ''}
+          onClick={() => props.setActiveTab('Dashboard')}
+        >
+          Dashboard
+        </li>
+        <li
+          className={props.activeTab === 'Patients' ? 'active' : ''}
+          onClick={() => props.setActiveTab('Patients')}
+        >
+          Patients
+        </li>
         <li>Doctors</li>
         <li>Appointments</li>
       </ul>
