@@ -34,13 +34,22 @@ const PatientTable = (props) => {
                 <td>{patient.registrationDate}</td>
                 <td>{patient.status}</td>
                 <td>
-                  <button
-                    type='button'
-                    className='btn-delete'
-                    onClick={() => props.onDelete(patient.id)}
-                  >
-                    Delete
-                  </button>
+                  <div className='action-buttons'>
+                    <button
+                      type='button'
+                      className='btn-edit'
+                      onClick={() => props.onEdit(patient)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type='button'
+                      className='btn-delete'
+                      onClick={() => props.onDelete(patient.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             );

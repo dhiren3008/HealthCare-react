@@ -317,6 +317,27 @@ body {
   background-color: #e2e8f0;
 }
 
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-edit {
+  padding: 6px 12px;
+  background-color: rgba(242, 207, 76, 0.24);;
+  color: #131b46;
+  border: 1px solid rgba(229, 190, 50, 0.6);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-edit:hover {
+  background-color: #bae6fd;
+}
+
 .btn-delete {
   padding: 6px 12px;
   background-color: #fee2e2;

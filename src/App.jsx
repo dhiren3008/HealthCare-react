@@ -13,6 +13,7 @@ const App = () => {
   const [patients, setPatients] = useState(initialPatients);
   const [nextId, setNextId] = useState(initialPatients.length + 1);
   const [showForm, setShowForm] = useState(false);
+  const [editingPatient, setEditingPatient] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [genderFilter, setGenderFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -53,16 +54,39 @@ const App = () => {
     setPatients(updatedPatients);
   };
 
-  const handleAddPatient = (newPatientData) => {
-    const formattedId = 'P' + String(nextId).padStart(3, '0');
-    const newPatient = {
-      id: formattedId,
-      ...newPatientData,
-    };
+  const handleEditClick = (patient) => {
+    setEditingPatient(patient);
+    setShowForm(true);
+  };
 
-    setPatients([newPatient, ...patients]);
-    setNextId(nextId + 1);
+  const handleCloseForm = () => {
     setShowForm(false);
+    setEditingPatient(null);
+  };
+
+  const handleSavePatient = (patientData) => {
+    if (editingPatient) {
+      const updatedPatients = patients.map((patient) => {
+        if (patient.id === editingPatient.id) {
+          return {
+            id: editingPatient.id,
+            ...patientData,
+          };
+        }
+        return patient;
+      });
+      setPatients(updatedPatients);
+    } else {
+      const formattedId = 'P' + String(nextId).padStart(3, '0');
+      const newPatient = {
+        id: formattedId,
+        ...patientData,
+      };
+      setPatients([newPatient, ...patients]);
+      setNextId(nextId + 1);
+    }
+
+    handleCloseForm();
   };
 
   return (
@@ -103,7 +127,10 @@ const App = () => {
                 <button
                   type='button'
                   className='btn-primary'
-                  onClick={() => setShowForm(true)}
+                  onClick={() => {
+                    setEditingPatient(null);
+                    setShowForm(true);
+                  }}
                 >
                   + Add Patient
                 </button>
@@ -111,8 +138,9 @@ const App = () => {
 
               {showForm && (
                 <PatientForm
-                  onAddPatient={handleAddPatient}
-                  onCancel={() => setShowForm(false)}
+                  editingPatient={editingPatient}
+                  onSavePatient={handleSavePatient}
+                  onCancel={handleCloseForm}
                 />
               )}
 
@@ -157,6 +185,7 @@ const App = () => {
                 </select>
               </div>
               <PatientTable
+                onEdit={handleEditClick}
                 onDelete={handleDeletePatient}
                 patients={sortedPatients}
               />

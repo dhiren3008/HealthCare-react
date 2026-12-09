@@ -2,24 +2,32 @@ import { useState } from 'react';
 
 const PatientForm = (props) => {
   const today = new Date().toISOString().split('T')[0];
+  const editing = props.editingPatient;
 
-  const [name, setName] = useState('');
-  const [age, setAge] = useState('');
-  const [gender, setGender] = useState('Male');
-  const [contact, setContact] = useState('');
-  const [registrationDate, setRegistrationDate] = useState(today);
-  const [status, setStatus] = useState('Active');
+  const [name, setName] = useState(editing ? editing.name : '');
+  const [age, setAge] = useState(editing ? editing.age : '');
+  const [gender, setGender] = useState(editing ? editing.gender : 'Male');
+  const [contact, setContact] = useState(editing ? editing.contact : '');
+  const [registrationDate, setRegistrationDate] = useState(
+    editing ? editing.registrationDate : today
+  );
+  const [status, setStatus] = useState(editing ? editing.status : 'Active');
   const [error, setError] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!name.trim() || !age || !contact.trim() || !registrationDate) {
+    if (
+      !name.trim() ||
+      age === '' ||
+      !contact.trim() ||
+      !registrationDate
+    ) {
       setError('Please fill in all fields.');
       return;
     }
 
-    props.onAddPatient({
+    props.onSavePatient({
       name: name.trim(),
       age: Number(age),
       gender: gender,
@@ -47,7 +55,7 @@ const PatientForm = (props) => {
   return (
     <div className='modal-overlay' onClick={handleOverlayClick}>
       <form className='patient-form' onSubmit={handleSubmit}>
-      <h3>Add New Patient</h3>
+      <h3>{editing ? 'Edit Patient' : 'Add New Patient'}</h3>
 
       {error && <p className='form-error'>{error}</p>}
 
@@ -114,7 +122,7 @@ const PatientForm = (props) => {
 
       <div className='form-actions'>
         <button type='submit' className='btn-primary'>
-          Save Patient
+          {editing ? 'Update Patient' : 'Save Patient'}
         </button>
         <button
           type='button'
