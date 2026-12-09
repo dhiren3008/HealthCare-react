@@ -46,9 +46,11 @@ const calculateAge = (dob) => {
   return String(age);
 };
 
-const RegistrationForm = () => {
+const RegistrationForm = (props) => {
   const today = new Date().toLocaleDateString('en-CA');
-  const [formData, setFormData] = useState(initialFormData);
+  const editing = props.editingRegistration;
+
+  const [formData, setFormData] = useState(editing ? editing : initialFormData);
   const [currentStep, setCurrentStep] = useState(1);
   const [errors, setErrors] = useState({});
 
@@ -207,6 +209,30 @@ const RegistrationForm = () => {
     }
   };
 
+  const handleReset = () => {
+    setFormData(initialFormData);
+    setErrors({});
+    setCurrentStep(1);
+    if (editing) {
+      props.onCancelEdit();
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const stepErrors = validate(3);
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors(stepErrors);
+      return;
+    }
+
+    props.onSaveRegistration(formData);
+    setFormData(initialFormData);
+    setErrors({});
+    setCurrentStep(1);
+  };
+
   let step1Class = 'step-circle';
   if (currentStep === 1) {
     step1Class = 'step-circle active';
@@ -241,7 +267,7 @@ const RegistrationForm = () => {
         <p className='step-counter'>Step {currentStep}/3</p>
       </div>
 
-      <form noValidate>
+      <form noValidate onSubmit={handleSubmit}>
         {currentStep === 1 && (
           <div className='form-section'>
             <div className='wizard-header'>
@@ -454,8 +480,17 @@ const RegistrationForm = () => {
           )}
 
           <div className='wizard-actions'>
+            <button
+              type='button'
+              className='btn-secondary'
+              onClick={handleReset}
+            >
+              Reset
+            </button>
+
             {currentStep < 3 ? (
               <button
+                key='next-btn'
                 type='button'
                 className='btn-primary'
                 onClick={handleNext}
@@ -463,8 +498,8 @@ const RegistrationForm = () => {
                 Next →
               </button>
             ) : (
-              <button type='submit' className='btn-primary'>
-                Submit
+              <button key='submit-btn' type='submit' className='btn-primary'>
+                {editing ? 'Update' : 'Submit'}
               </button>
             )}
           </div>

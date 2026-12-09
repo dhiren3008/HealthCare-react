@@ -8,6 +8,7 @@ import PatientTable from './components/PatientTable';
 import PatientForm from './components/PatientForm';
 import DeleteModal from './components/DeleteModal';
 import RegistrationForm from './components/RegistrationForm';
+import RegisteredData from './components/RegisteredData';
 import initialPatients from './data/patients'; //data
 
 const App = () => {
@@ -21,6 +22,9 @@ const App = () => {
   const [genderFilter, setGenderFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [sortBy, setSortBy] = useState('none');
+  const [registeredPatients, setRegisteredPatients] = useState([]);
+  const [nextRegId, setNextRegId] = useState(1);
+  const [editingRegistration, setEditingRegistration] = useState(null);
 
   const query = searchText.trim().toLowerCase();
   const visiblePatients = patients.filter((patient) => {
@@ -99,6 +103,46 @@ const App = () => {
     handleCloseForm();
   };
 
+  const handleSaveRegistration = (regData) => {
+    if (editingRegistration) {
+      const updatedList = registeredPatients.map((record) => {
+        if (record.id === editingRegistration.id) {
+          return {
+            ...regData,
+            id: editingRegistration.id,
+          };
+        }
+        return record;
+      });
+      setRegisteredPatients(updatedList);
+      setEditingRegistration(null);
+    } else {
+      const formattedId = 'R' + String(nextRegId).padStart(3, '0');
+      const newRecord = {
+        ...regData,
+        id: formattedId,
+      };
+      setRegisteredPatients([newRecord, ...registeredPatients]);
+      setNextRegId(nextRegId + 1);
+    }
+
+    setActiveTab('Registered Data');
+  };
+
+  const handleEditRegistration = (record) => {
+    setEditingRegistration(record);
+    setActiveTab('Registration');
+  };
+
+  const handleCancelEditRegistration = () => {
+    setEditingRegistration(null);
+  };
+
+  const handleTabChange = (tab) => {
+    setEditingRegistration(null);
+    setActiveTab(tab);
+  };
+
   let headerTitle = 'Healthcare Dashboard';
   let headerSubtitle = 'Overview of patients, doctors, and appointments';
 
@@ -108,11 +152,14 @@ const App = () => {
   } else if (activeTab === 'Registration') {
     headerTitle = 'Patient Registration';
     headerSubtitle = 'Register a patient and record medical information';
+  } else if (activeTab === 'Registered Data') {
+    headerTitle = 'Registered Data';
+    headerSubtitle = 'View and edit submitted patient registrations';
   }
 
   return (
     <div className='dashboard'>
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <Sidebar activeTab={activeTab} setActiveTab={handleTabChange} />
       <div className='main'>
         <Header title={headerTitle} subtitle={headerSubtitle} />
         <div className='content'>
@@ -214,7 +261,21 @@ const App = () => {
             </div>
           )}
 
-          {activeTab === 'Registration' && <RegistrationForm />}
+          {activeTab === 'Registration' && (
+            <RegistrationForm
+              key={editingRegistration ? editingRegistration.id : 'new'}
+              editingRegistration={editingRegistration}
+              onSaveRegistration={handleSaveRegistration}
+              onCancelEdit={handleCancelEditRegistration}
+            />
+          )}
+
+          {activeTab === 'Registered Data' && (
+            <RegisteredData
+              records={registeredPatients}
+              onEdit={handleEditRegistration}
+            />
+          )}
         </div>
       </div>
     </div>

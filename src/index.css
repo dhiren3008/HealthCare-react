@@ -567,6 +567,59 @@ body {
   gap: 10px;
 }
 
+/* Submitted Patient Details Card */
+.submitted-card {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background-color: #ffffff;
+}
+
+.submitted-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.submitted-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #131b46;
+}
+
+.submitted-section {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.submitted-section h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #131b46;
+  margin-bottom: 10px;
+}
+
+.submitted-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 16px;
+}
+
+.submitted-item p {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.submitted-item span {
+  font-size: 14px;
+  color: #1e293b;
+  word-break: break-word;
+}
+
 /* Delete Confirmation Modal */
 .delete-modal {
   width: 100%;
@@ -643,7 +696,8 @@ body {
     padding: 16px;
   }
 
-  .wizard-grid {
+  .wizard-grid,
+  .submitted-grid {
     grid-template-columns: 1fr;
   }
 }
