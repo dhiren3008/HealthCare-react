@@ -10,6 +10,7 @@ const FormTextarea = (props) => {
         value={props.value}
         onChange={props.onChange}
         placeholder={props.placeholder}
+        maxLength={props.maxLength}
         rows={props.rows || 3}
         className={props.error ? 'input-error' : ''}
       />

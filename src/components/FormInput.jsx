@@ -11,6 +11,9 @@ const FormInput = (props) => {
         value={props.value}
         onChange={props.onChange}
         placeholder={props.placeholder}
+        maxLength={props.maxLength}
+        max={props.max}
+        inputMode={props.inputMode}
         readOnly={props.readOnly}
         className={props.error ? 'input-error' : ''}
       />

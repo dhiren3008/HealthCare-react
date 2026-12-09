@@ -47,12 +47,26 @@ const calculateAge = (dob) => {
 };
 
 const RegistrationForm = () => {
+  const today = new Date().toLocaleDateString('en-CA');
   const [formData, setFormData] = useState(initialFormData);
   const [currentStep, setCurrentStep] = useState(1);
+  const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
     const name = e.target.name;
     const value = e.target.value;
+
+    if (name === 'mobile' || name === 'emergencyMobile') {
+      if (!/^\d{0,10}$/.test(value)) {
+        return;
+      }
+    }
+
+    if (name === 'fullName' || name === 'emergencyName') {
+      if (value !== '' && !/^[A-Za-z\s.'-]+$/.test(value)) {
+        return;
+      }
+    }
 
     if (name === 'dob') {
       const calculatedAge = calculateAge(value);
@@ -61,6 +75,13 @@ const RegistrationForm = () => {
         dob: value,
         age: calculatedAge,
       });
+      if (errors.dob || errors.age) {
+        setErrors({
+          ...errors,
+          dob: '',
+          age: '',
+        });
+      }
       return;
     }
 
@@ -68,15 +89,119 @@ const RegistrationForm = () => {
       ...formData,
       [name]: value,
     });
+
+    if (errors[name]) {
+      setErrors({
+        ...errors,
+        [name]: '',
+      });
+    }
+  };
+
+  const validate = (step) => {
+    const newErrors = {};
+
+    if (step === 1) {
+      const trimmedName = formData.fullName.trim();
+      const trimmedMobile = formData.mobile.trim();
+      const trimmedEmail = formData.email.trim();
+      const trimmedAddress = formData.address.trim();
+
+      if (!trimmedName) {
+        newErrors.fullName = 'Full name is required.';
+      } else if (trimmedName.length < 2) {
+        newErrors.fullName = 'Name must be at least 2 characters.';
+      } else if (!/^[A-Za-z\s.'-]+$/.test(trimmedName)) {
+        newErrors.fullName = "Name can only contain letters, spaces, ., ', and -.";
+      } else if (!/[A-Za-z]/.test(trimmedName)) {
+        newErrors.fullName = 'Name must contain at least one letter.';
+      }
+
+      if (!formData.dob) {
+        newErrors.dob = 'Date of birth is required.';
+      } else if (calculateAge(formData.dob) === '') {
+        newErrors.dob = 'Date of birth cannot be in the future.';
+      } else if (Number(formData.age) > 120) {
+        newErrors.dob = 'Age must be 120 or less.';
+      }
+
+      if (!formData.gender) {
+        newErrors.gender = 'Gender is required.';
+      }
+
+      if (!trimmedMobile) {
+        newErrors.mobile = 'Mobile number is required.';
+      } else if (!/^[6-9]\d{9}$/.test(trimmedMobile)) {
+        newErrors.mobile = 'Mobile number must be 10 digits starting with 6-9.';
+      }
+
+      if (!trimmedEmail) {
+        newErrors.email = 'Email address is required.';
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        newErrors.email = 'Please enter a valid email address.';
+      }
+
+      if (!trimmedAddress) {
+        newErrors.address = 'Address is required.';
+      } else if (trimmedAddress.length < 5) {
+        newErrors.address = 'Please enter a complete address.';
+      }
+    }
+
+    if (step === 2) {
+      if (!formData.bloodGroup) {
+        newErrors.bloodGroup = 'Blood group is required.';
+      }
+    }
+
+    if (step === 3) {
+      const trimmedEmergencyName = formData.emergencyName.trim();
+      const trimmedEmergencyMobile = formData.emergencyMobile.trim();
+
+      if (!trimmedEmergencyName) {
+        newErrors.emergencyName = 'Contact person name is required.';
+      } else if (trimmedEmergencyName.length < 2) {
+        newErrors.emergencyName = 'Name must be at least 2 characters.';
+      } else if (!/^[A-Za-z\s.'-]+$/.test(trimmedEmergencyName)) {
+        newErrors.emergencyName =
+          "Name can only contain letters, spaces, ., ', and -.";
+      } else if (!/[A-Za-z]/.test(trimmedEmergencyName)) {
+        newErrors.emergencyName = 'Name must contain at least one letter.';
+      }
+
+      if (!formData.emergencyRelation) {
+        newErrors.emergencyRelation = 'Relationship is required.';
+      }
+
+      if (!trimmedEmergencyMobile) {
+        newErrors.emergencyMobile = 'Emergency mobile number is required.';
+      } else if (!/^[6-9]\d{9}$/.test(trimmedEmergencyMobile)) {
+        newErrors.emergencyMobile =
+          'Mobile number must be 10 digits starting with 6-9.';
+      } else if (trimmedEmergencyMobile === formData.mobile.trim()) {
+        newErrors.emergencyMobile =
+          'Emergency mobile must be different from patient mobile.';
+      }
+    }
+
+    return newErrors;
   };
 
   const handleNext = () => {
+    const stepErrors = validate(currentStep);
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors(stepErrors);
+      return;
+    }
+
+    setErrors({});
     if (currentStep < 3) {
       setCurrentStep(currentStep + 1);
     }
   };
 
   const handleBack = () => {
+    setErrors({});
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1);
     }
@@ -129,7 +254,9 @@ const RegistrationForm = () => {
                 name='fullName'
                 value={formData.fullName}
                 onChange={handleChange}
+                error={errors.fullName}
                 placeholder='e.g. Ritu Verma'
+                maxLength={50}
                 required={true}
               />
 
@@ -137,8 +264,10 @@ const RegistrationForm = () => {
                 label='Date of Birth'
                 name='dob'
                 type='date'
+                max={today}
                 value={formData.dob}
                 onChange={handleChange}
+                error={errors.dob}
                 required={true}
               />
 
@@ -147,6 +276,7 @@ const RegistrationForm = () => {
                 name='age'
                 value={formData.age}
                 onChange={handleChange}
+                error={errors.age}
                 placeholder='Auto-calculated'
                 readOnly={true}
                 required={true}
@@ -157,6 +287,7 @@ const RegistrationForm = () => {
                 name='gender'
                 value={formData.gender}
                 onChange={handleChange}
+                error={errors.gender}
                 options={['Male', 'Female', 'Other']}
                 placeholder='Select Gender'
                 required={true}
@@ -166,9 +297,12 @@ const RegistrationForm = () => {
                 label='Mobile Number'
                 name='mobile'
                 type='tel'
+                inputMode='numeric'
                 value={formData.mobile}
                 onChange={handleChange}
+                error={errors.mobile}
                 placeholder='e.g. 9876543210'
+                maxLength={10}
                 required={true}
               />
 
@@ -178,7 +312,9 @@ const RegistrationForm = () => {
                 type='email'
                 value={formData.email}
                 onChange={handleChange}
+                error={errors.email}
                 placeholder='e.g. ritu@example.com'
+                maxLength={100}
                 required={true}
               />
 
@@ -188,7 +324,9 @@ const RegistrationForm = () => {
                   name='address'
                   value={formData.address}
                   onChange={handleChange}
+                  error={errors.address}
                   placeholder='Enter full address'
+                  maxLength={200}
                   required={true}
                 />
               </div>
@@ -209,6 +347,7 @@ const RegistrationForm = () => {
                   name='bloodGroup'
                   value={formData.bloodGroup}
                   onChange={handleChange}
+                  error={errors.bloodGroup}
                   options={['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']}
                   placeholder='Select Blood Group'
                   required={true}
@@ -221,6 +360,7 @@ const RegistrationForm = () => {
                 value={formData.conditions}
                 onChange={handleChange}
                 placeholder='e.g. Diabetes, Asthma (or None)'
+                maxLength={250}
               />
 
               <FormTextarea
@@ -229,6 +369,7 @@ const RegistrationForm = () => {
                 value={formData.allergies}
                 onChange={handleChange}
                 placeholder='e.g. Penicillin, Peanuts (or None)'
+                maxLength={250}
               />
 
               <FormTextarea
@@ -237,6 +378,7 @@ const RegistrationForm = () => {
                 value={formData.medications}
                 onChange={handleChange}
                 placeholder='Current medications and dosage'
+                maxLength={250}
               />
 
               <FormTextarea
@@ -245,6 +387,7 @@ const RegistrationForm = () => {
                 value={formData.history}
                 onChange={handleChange}
                 placeholder='Past surgeries, hospitalizations, or family history'
+                maxLength={250}
               />
             </div>
           </div>
@@ -262,7 +405,9 @@ const RegistrationForm = () => {
                 name='emergencyName'
                 value={formData.emergencyName}
                 onChange={handleChange}
+                error={errors.emergencyName}
                 placeholder='e.g. Suresh Verma'
+                maxLength={50}
                 required={true}
               />
 
@@ -271,6 +416,7 @@ const RegistrationForm = () => {
                 name='emergencyRelation'
                 value={formData.emergencyRelation}
                 onChange={handleChange}
+                error={errors.emergencyRelation}
                 options={['Parent', 'Spouse', 'Sibling', 'Child', 'Friend', 'Other']}
                 placeholder='Select Relationship'
                 required={true}
@@ -281,9 +427,12 @@ const RegistrationForm = () => {
                   label='Emergency Mobile'
                   name='emergencyMobile'
                   type='tel'
+                  inputMode='numeric'
                   value={formData.emergencyMobile}
                   onChange={handleChange}
+                  error={errors.emergencyMobile}
                   placeholder='e.g. 9876543210'
+                  maxLength={10}
                   required={true}
                 />
               </div>
