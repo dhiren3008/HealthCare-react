@@ -164,6 +164,7 @@ const App = () => {
               <div className='controls'>
                 <input
                   type='text'
+                  maxLength={50}
                   className='search-input'
                   placeholder='Search by name or mobile...'
                   value={searchText}

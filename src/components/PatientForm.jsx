@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 const PatientForm = (props) => {
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toLocaleDateString('en-CA');
   const editing = props.editingPatient;
 
   const [name, setName] = useState(editing ? editing.name : '');
@@ -29,8 +29,8 @@ const PatientForm = (props) => {
       newErrors.name = 'Full name is required.';
     } else if (trimmedName.length < 2) {
       newErrors.name = 'Name must be at least 2 characters.';
-    } else if (!/^[A-Za-z\s]+$/.test(trimmedName)) {
-      newErrors.name = 'Name can only contain letters and spaces.';
+    } else if (!/^[A-Za-z\s.'-]+$/.test(trimmedName)) {
+      newErrors.name = "Name can only contain letters, spaces, ., ', and -.";
     }
 
     if (String(age).trim() === '') {
@@ -50,6 +50,8 @@ const PatientForm = (props) => {
 
     if (!registrationDate) {
       newErrors.registrationDate = 'Registration date is required.';
+    } else if (registrationDate < '1900-01-01') {
+      newErrors.registrationDate = 'Registration date must be from 1900 onwards.';
     } else if (registrationDate > today) {
       newErrors.registrationDate = 'Registration date cannot be in the future.';
     }
@@ -94,6 +96,7 @@ const PatientForm = (props) => {
           <label>Full Name<span>*</span></label>
           <input
             type='text'
+            maxLength={50}
             className={errors.name ? 'input-error' : ''}
             placeholder='e.g. Ritu Verma'
             value={name}
@@ -108,15 +111,18 @@ const PatientForm = (props) => {
         <div className='form-group'>
           <label>Age<span>*</span></label>
           <input
-            type='number'
+            type='text'
+            inputMode='numeric'
+            maxLength={3}
             className={errors.age ? 'input-error' : ''}
-            min='0'
-            max='120'
             placeholder='e.g. 32'
             value={age}
             onChange={(e) => {
-              setAge(e.target.value);
-              clearError('age');
+              const val = e.target.value;
+              if (val === '' || (/^\d+$/.test(val) && Number(val) <= 120)) {
+                setAge(val);
+                clearError('age');
+              }
             }}
           />
           {errors.age && <p className='field-error'>{errors.age}</p>}
@@ -135,12 +141,17 @@ const PatientForm = (props) => {
           <label>Mobile Number<span>*</span></label>
           <input
             type='text'
+            inputMode='numeric'
+            maxLength={10}
             className={errors.contact ? 'input-error' : ''}
             placeholder='e.g. 9876543210'
             value={contact}
             onChange={(e) => {
-              setContact(e.target.value);
-              clearError('contact');
+              const val = e.target.value;
+              if (/^\d{0,10}$/.test(val)) {
+                setContact(val);
+                clearError('contact');
+              }
             }}
           />
           {errors.contact && <p className='field-error'>{errors.contact}</p>}
@@ -150,6 +161,8 @@ const PatientForm = (props) => {
           <label>Registration Date<span>*</span></label>
           <input
             type='date'
+            min='1900-01-01'
+            max={today}
             className={errors.registrationDate ? 'input-error' : ''}
             value={registrationDate}
             onChange={(e) => {
