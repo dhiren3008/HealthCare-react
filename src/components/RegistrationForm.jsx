@@ -48,6 +48,7 @@ const calculateAge = (dob) => {
 
 const RegistrationForm = () => {
   const [formData, setFormData] = useState(initialFormData);
+  const [currentStep, setCurrentStep] = useState(1);
 
   const handleChange = (e) => {
     const name = e.target.name;
@@ -69,80 +70,177 @@ const RegistrationForm = () => {
     });
   };
 
+  const handleNext = () => {
+    if (currentStep < 3) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  let step1Class = 'step-circle';
+  if (currentStep === 1) {
+    step1Class = 'step-circle active';
+  } else if (currentStep > 1) {
+    step1Class = 'step-circle completed';
+  }
+
+  let step2Class = 'step-circle';
+  if (currentStep === 2) {
+    step2Class = 'step-circle active';
+  } else if (currentStep > 2) {
+    step2Class = 'step-circle completed';
+  }
+
+  let step3Class = 'step-circle';
+  if (currentStep === 3) {
+    step3Class = 'step-circle active';
+  }
+
   return (
     <div className='panel'>
       <h2>Registration & Medical Information</h2>
 
+      <div className='step-progress'>
+        <div className='step-track'>
+          <div className={step1Class}>1</div>
+          <div className={currentStep > 1 ? 'step-line completed' : 'step-line'} />
+          <div className={step2Class}>2</div>
+          <div className={currentStep > 2 ? 'step-line completed' : 'step-line'} />
+          <div className={step3Class}>3</div>
+        </div>
+        <p className='step-counter'>Step {currentStep}/3</p>
+      </div>
+
       <form noValidate>
-        <div className='form-section'>
-          <h3>Personal Information</h3>
-          <div className='form-grid'>
-            <FormInput
-              label='Full Name'
-              name='fullName'
-              value={formData.fullName}
-              onChange={handleChange}
-              placeholder='e.g. Ritu Verma'
-              required={true}
-            />
+        {currentStep === 1 && (
+          <div className='form-section'>
+            <div className='wizard-header'>
+              <h3>Personal Information</h3>
+              <p>Please fill in the patient&apos;s personal details below.</p>
+            </div>
+            <div className='form-grid'>
+              <FormInput
+                label='Full Name'
+                name='fullName'
+                value={formData.fullName}
+                onChange={handleChange}
+                placeholder='e.g. Ritu Verma'
+                required={true}
+              />
 
-            <FormInput
-              label='Date of Birth'
-              name='dob'
-              type='date'
-              value={formData.dob}
-              onChange={handleChange}
-              required={true}
-            />
+              <FormInput
+                label='Date of Birth'
+                name='dob'
+                type='date'
+                value={formData.dob}
+                onChange={handleChange}
+                required={true}
+              />
 
-            <FormInput
-              label='Age'
-              name='age'
-              value={formData.age}
-              onChange={handleChange}
-              placeholder='Auto-calculated'
-              readOnly={true}
-              required={true}
-            />
+              <FormInput
+                label='Age'
+                name='age'
+                value={formData.age}
+                onChange={handleChange}
+                placeholder='Auto-calculated'
+                readOnly={true}
+                required={true}
+              />
 
-            <FormSelect
-              label='Gender'
-              name='gender'
-              value={formData.gender}
-              onChange={handleChange}
-              options={['Male', 'Female', 'Other']}
-              placeholder='Select Gender'
-              required={true}
-            />
+              <FormSelect
+                label='Gender'
+                name='gender'
+                value={formData.gender}
+                onChange={handleChange}
+                options={['Male', 'Female', 'Other']}
+                placeholder='Select Gender'
+                required={true}
+              />
 
-            <FormInput
-              label='Mobile Number'
-              name='mobile'
-              type='tel'
-              value={formData.mobile}
-              onChange={handleChange}
-              placeholder='e.g. 9876543210'
-              required={true}
-            />
+              <FormInput
+                label='Mobile Number'
+                name='mobile'
+                type='tel'
+                value={formData.mobile}
+                onChange={handleChange}
+                placeholder='e.g. 9876543210'
+                required={true}
+              />
 
-            <FormInput
-              label='Email Address'
-              name='email'
-              type='email'
-              value={formData.email}
-              onChange={handleChange}
-              placeholder='e.g. ritu@example.com'
-              required={true}
-            />
+              <FormInput
+                label='Email Address'
+                name='email'
+                type='email'
+                value={formData.email}
+                onChange={handleChange}
+                placeholder='e.g. ritu@example.com'
+                required={true}
+              />
 
-            <FormTextarea
-              label='Address'
-              name='address'
-              value={formData.address}
-              onChange={handleChange}
-              placeholder='Enter full address'
-              required={true}
-            />
+              <FormTextarea
+                label='Address'
+                name='address'
+                value={formData.address}
+                onChange={handleChange}
+                placeholder='Enter full address'
+                required={true}
+              />
+            </div>
+          </div>
+        )}
+
+        {currentStep === 2 && (
+          <div className='form-section'>
+            <div className='wizard-header'>
+              <h3>Medical Information</h3>
+              <p>Enter blood group and any relevant medical details.</p>
+            </div>
+            <p>Medical fields will be added in Step 7.</p>
+          </div>
+        )}
+
+        {currentStep === 3 && (
+          <div className='form-section'>
+            <div className='wizard-header'>
+              <h3>Emergency Contact</h3>
+              <p>Who should we contact in case of an emergency?</p>
+            </div>
+            <p>Emergency contact fields will be added in Step 7.</p>
+          </div>
+        )}
+
+        <div className='wizard-footer'>
+          {currentStep > 1 ? (
+            <button
+              type='button'
+              className='btn-secondary'
+              onClick={handleBack}
+            >
+              ← Back
+            </button>
+          ) : (
+            <div />
+          )}
+
+          <div className='wizard-actions'>
+            {currentStep < 3 ? (
+              <button
+                type='button'
+                className='btn-primary'
+                onClick={handleNext}
+              >
+                Next →
+              </button>
+            ) : (
+              <button type='submit' className='btn-primary'>
+                Submit
+              </button>
+            )}
           </div>
         </div>
       </form>
