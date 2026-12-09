@@ -7,6 +7,7 @@ import UpcomingAppointments from './components/UpcomingAppointments';
 import PatientTable from './components/PatientTable';
 import PatientForm from './components/PatientForm';
 import DeleteModal from './components/DeleteModal';
+import RegistrationForm from './components/RegistrationForm';
 import initialPatients from './data/patients'; //data
 
 const App = () => {
@@ -98,24 +99,24 @@ const App = () => {
     handleCloseForm();
   };
 
+  let headerTitle = 'Healthcare Dashboard';
+  let headerSubtitle = 'Overview of patients, doctors, and appointments';
+
+  if (activeTab === 'Patients') {
+    headerTitle = 'Patient Management';
+    headerSubtitle = 'View, search, filter, and manage patients';
+  } else if (activeTab === 'Registration') {
+    headerTitle = 'Patient Registration';
+    headerSubtitle = 'Register a patient and record medical information';
+  }
+
   return (
     <div className='dashboard'>
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
       <div className='main'>
-        <Header
-          title={
-            activeTab === 'Dashboard'
-              ? 'Healthcare Dashboard'
-              : 'Patient Management'
-          }
-          subtitle={
-            activeTab === 'Dashboard'
-              ? 'Overview of patients, doctors, and appointments'
-              : 'View, search, filter, and manage patients'
-          }
-        />
+        <Header title={headerTitle} subtitle={headerSubtitle} />
         <div className='content'>
-          {activeTab === 'Dashboard' ? (
+          {activeTab === 'Dashboard' && (
             <>
               <div className='stats'>
                 <StatCard title='Total Patients' value={120} />
@@ -129,7 +130,9 @@ const App = () => {
                 <UpcomingAppointments />
               </div>
             </>
-          ) : (
+          )}
+
+          {activeTab === 'Patients' && (
             <div className='panel'>
               <div className='panel-header'>
                 <h2>Patients ({sortedPatients.length})</h2>
@@ -210,6 +213,8 @@ const App = () => {
               />
             </div>
           )}
+
+          {activeTab === 'Registration' && <RegistrationForm />}
         </div>
       </div>
     </div>
