@@ -6,6 +6,7 @@ import RecentPatients from './components/RecentPatients';
 import UpcomingAppointments from './components/UpcomingAppointments';
 import PatientTable from './components/PatientTable';
 import PatientForm from './components/PatientForm';
+import DeleteModal from './components/DeleteModal';
 import initialPatients from './data/patients'; //data
 
 const App = () => {
@@ -14,6 +15,7 @@ const App = () => {
   const [nextId, setNextId] = useState(initialPatients.length + 1);
   const [showForm, setShowForm] = useState(false);
   const [editingPatient, setEditingPatient] = useState(null);
+  const [deletingPatient, setDeletingPatient] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [genderFilter, setGenderFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -49,9 +51,16 @@ const App = () => {
     );
   }
 
-  const handleDeletePatient = (id) => {
-    const updatedPatients = patients.filter((patient) => patient.id !== id);
+  const handleDeleteClick = (patient) => {
+    setDeletingPatient(patient);
+  };
+
+  const handleConfirmDelete = () => {
+    const updatedPatients = patients.filter(
+      (patient) => patient.id !== deletingPatient.id
+    );
     setPatients(updatedPatients);
+    setDeletingPatient(null);
   };
 
   const handleEditClick = (patient) => {
@@ -144,6 +153,14 @@ const App = () => {
                 />
               )}
 
+              {deletingPatient && (
+                <DeleteModal
+                  patient={deletingPatient}
+                  onConfirm={handleConfirmDelete}
+                  onCancel={() => setDeletingPatient(null)}
+                />
+              )}
+
               <div className='controls'>
                 <input
                   type='text'
@@ -186,7 +203,7 @@ const App = () => {
               </div>
               <PatientTable
                 onEdit={handleEditClick}
-                onDelete={handleDeletePatient}
+                onDelete={handleDeleteClick}
                 patients={sortedPatients}
               />
             </div>

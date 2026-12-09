@@ -45,7 +45,7 @@ const PatientTable = (props) => {
                     <button
                       type='button'
                       className='btn-delete'
-                      onClick={() => props.onDelete(patient.id)}
+                      onClick={() => props.onDelete(patient)}
                     >
                       Delete
                     </button>

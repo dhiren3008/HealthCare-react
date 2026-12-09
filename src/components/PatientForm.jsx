@@ -8,30 +8,62 @@ const PatientForm = (props) => {
   const [age, setAge] = useState(editing ? editing.age : '');
   const [gender, setGender] = useState(editing ? editing.gender : 'Male');
   const [contact, setContact] = useState(editing ? editing.contact : '');
-  const [registrationDate, setRegistrationDate] = useState(
-    editing ? editing.registrationDate : today
-  );
+  const [registrationDate, setRegistrationDate] = useState(editing ? editing.registrationDate : today);
   const [status, setStatus] = useState(editing ? editing.status : 'Active');
-  const [error, setError] = useState('');
+  const [errors, setErrors] = useState({});
+
+  const clearError = (field) => {
+    if (errors[field]) {
+      setErrors({ ...errors, [field]: '' });
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (
-      !name.trim() ||
-      age === '' ||
-      !contact.trim() ||
-      !registrationDate
-    ) {
-      setError('Please fill in all fields.');
+    const newErrors = {};
+    const trimmedName = name.trim();
+    const trimmedContact = contact.trim();
+
+    if (!trimmedName) {
+      newErrors.name = 'Full name is required.';
+    } else if (trimmedName.length < 2) {
+      newErrors.name = 'Name must be at least 2 characters.';
+    } else if (!/^[A-Za-z\s]+$/.test(trimmedName)) {
+      newErrors.name = 'Name can only contain letters and spaces.';
+    }
+
+    if (String(age).trim() === '') {
+      newErrors.age = 'Age is required.';
+    } else {
+      const ageNum = Number(age);
+      if (!Number.isInteger(ageNum) || ageNum < 0 || ageNum > 120) {
+        newErrors.age = 'Age must be a whole number between 0 and 120.';
+      }
+    }
+
+    if (!trimmedContact) {
+      newErrors.contact = 'Mobile number is required.';
+    } else if (!/^\d{10}$/.test(trimmedContact)) {
+      newErrors.contact = 'Mobile number must be exactly 10 digits.';
+    }
+
+    if (!registrationDate) {
+      newErrors.registrationDate = 'Registration date is required.';
+    } else if (registrationDate > today) {
+      newErrors.registrationDate = 'Registration date cannot be in the future.';
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       return;
     }
 
     props.onSavePatient({
-      name: name.trim(),
+      name: trimmedName,
       age: Number(age),
       gender: gender,
-      contact: contact.trim(),
+      contact: trimmedContact,
       registrationDate: registrationDate,
       status: status,
     });
@@ -43,7 +75,7 @@ const PatientForm = (props) => {
     setContact('');
     setRegistrationDate(today);
     setStatus('Active');
-    setError('');
+    setErrors({});
   };
 
   const handleOverlayClick = (e) => {
@@ -54,32 +86,40 @@ const PatientForm = (props) => {
 
   return (
     <div className='modal-overlay' onClick={handleOverlayClick}>
-      <form className='patient-form' onSubmit={handleSubmit}>
+      <form className='patient-form' onSubmit={handleSubmit} noValidate>
       <h3>{editing ? 'Edit Patient' : 'Add New Patient'}</h3>
-
-      {error && <p className='form-error'>{error}</p>}
 
       <div className='form-grid'>
         <div className='form-group'>
           <label>Full Name<span>*</span></label>
           <input
             type='text'
+            className={errors.name ? 'input-error' : ''}
             placeholder='e.g. Ritu Verma'
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value);
+              clearError('name');
+            }}
           />
+          {errors.name && <p className='field-error'>{errors.name}</p>}
         </div>
 
         <div className='form-group'>
           <label>Age<span>*</span></label>
           <input
             type='number'
+            className={errors.age ? 'input-error' : ''}
             min='0'
             max='120'
             placeholder='e.g. 32'
             value={age}
-            onChange={(e) => setAge(e.target.value)}
+            onChange={(e) => {
+              setAge(e.target.value);
+              clearError('age');
+            }}
           />
+          {errors.age && <p className='field-error'>{errors.age}</p>}
         </div>
 
         <div className='form-group'>
@@ -95,19 +135,31 @@ const PatientForm = (props) => {
           <label>Mobile Number<span>*</span></label>
           <input
             type='text'
+            className={errors.contact ? 'input-error' : ''}
             placeholder='e.g. 9876543210'
             value={contact}
-            onChange={(e) => setContact(e.target.value)}
+            onChange={(e) => {
+              setContact(e.target.value);
+              clearError('contact');
+            }}
           />
+          {errors.contact && <p className='field-error'>{errors.contact}</p>}
         </div>
 
         <div className='form-group'>
           <label>Registration Date<span>*</span></label>
           <input
             type='date'
+            className={errors.registrationDate ? 'input-error' : ''}
             value={registrationDate}
-            onChange={(e) => setRegistrationDate(e.target.value)}
+            onChange={(e) => {
+              setRegistrationDate(e.target.value);
+              clearError('registrationDate');
+            }}
           />
+          {errors.registrationDate && (
+            <p className='field-error'>{errors.registrationDate}</p>
+          )}
         </div>
 
         <div className='form-group'>

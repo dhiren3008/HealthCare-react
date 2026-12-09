@@ -440,6 +440,61 @@ body {
   color: red;
 }
 
+.form-group .input-error {
+  border-color: #dc2626;
+}
+
+.form-group .input-error:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.field-error {
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Delete Confirmation Modal */
+.delete-modal {
+  width: 100%;
+  max-width: 420px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 20px 40px rgba(19, 27, 70, 0.2);
+}
+
+.delete-modal h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #131b46;
+  margin-bottom: 10px;
+}
+
+.delete-modal p {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.btn-danger {
+  padding: 10px 16px;
+  background-color: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-danger:hover {
+  background-color: #b91c1c;
+}
+
 /* Responsive Top Navbar on Small Screens */
 @media (max-width: 768px) {
   .dashboard {
