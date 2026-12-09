@@ -123,7 +123,7 @@ const RegistrationForm = () => {
               <h3>Personal Information</h3>
               <p>Please fill in the patient&apos;s personal details below.</p>
             </div>
-            <div className='form-grid'>
+            <div className='wizard-grid'>
               <FormInput
                 label='Full Name'
                 name='fullName'
@@ -182,14 +182,16 @@ const RegistrationForm = () => {
                 required={true}
               />
 
-              <FormTextarea
-                label='Address'
-                name='address'
-                value={formData.address}
-                onChange={handleChange}
-                placeholder='Enter full address'
-                required={true}
-              />
+              <div className='full-width'>
+                <FormTextarea
+                  label='Address'
+                  name='address'
+                  value={formData.address}
+                  onChange={handleChange}
+                  placeholder='Enter full address'
+                  required={true}
+                />
+              </div>
             </div>
           </div>
         )}
