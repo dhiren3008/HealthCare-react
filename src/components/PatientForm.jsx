@@ -31,6 +31,8 @@ const PatientForm = (props) => {
       newErrors.name = 'Name must be at least 2 characters.';
     } else if (!/^[A-Za-z\s.'-]+$/.test(trimmedName)) {
       newErrors.name = "Name can only contain letters, spaces, ., ', and -.";
+    } else if (!/[A-Za-z]/.test(trimmedName)) {
+      newErrors.name = 'Name must contain at least one letter.';
     }
 
     if (String(age).trim() === '') {
@@ -44,14 +46,24 @@ const PatientForm = (props) => {
 
     if (!trimmedContact) {
       newErrors.contact = 'Mobile number is required.';
-    } else if (!/^\d{10}$/.test(trimmedContact)) {
-      newErrors.contact = 'Mobile number must be exactly 10 digits.';
+    } else if (!/^[6-9]\d{9}$/.test(trimmedContact)) {
+      newErrors.contact = 'Mobile number must be 10 digits starting with 6-9.';
+    } else if (
+      (props.patients || []).some(
+        (patient) =>
+          patient.contact === trimmedContact &&
+          (!editing || patient.id !== editing.id)
+      )
+    ) {
+      newErrors.contact = 'A patient with this mobile number already exists.';
     }
 
     if (!registrationDate) {
       newErrors.registrationDate = 'Registration date is required.';
-    } else if (registrationDate < '1900-01-01') {
-      newErrors.registrationDate = 'Registration date must be from 1900 onwards.';
+    } else if (!editing && registrationDate < today) {
+      newErrors.registrationDate = 'Registration date cannot be in the past.';
+    } else if (editing && registrationDate < '2020-01-01') {
+      newErrors.registrationDate = 'Registration date must be from 2020 onwards.';
     } else if (registrationDate > today) {
       newErrors.registrationDate = 'Registration date cannot be in the future.';
     }
@@ -161,7 +173,7 @@ const PatientForm = (props) => {
           <label>Registration Date<span>*</span></label>
           <input
             type='date'
-            min='1900-01-01'
+            min={editing ? '2020-01-01' : today}
             max={today}
             className={errors.registrationDate ? 'input-error' : ''}
             value={registrationDate}

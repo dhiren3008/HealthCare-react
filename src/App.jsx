@@ -147,6 +147,7 @@ const App = () => {
 
               {showForm && (
                 <PatientForm
+                  patients={patients}
                   editingPatient={editingPatient}
                   onSavePatient={handleSavePatient}
                   onCancel={handleCloseForm}
