@@ -414,7 +414,8 @@ body {
 }
 
 .form-group input,
-.form-group select {
+.form-group select,
+.form-group textarea {
   padding: 9px 12px;
   background-color: #ffffff;
   border: 1px solid #cbd5e1;
@@ -423,8 +424,18 @@ body {
   color: #1e293b;
 }
 
+.form-group textarea {
+  resize: vertical;
+}
+
+.form-group input[readonly] {
+  background-color: #f8fafc;
+  color: #64748b;
+}
+
 .form-group input:focus,
-.form-group select:focus {
+.form-group select:focus,
+.form-group textarea:focus {
   outline: none;
   border-color: #131b46;
   box-shadow: 0 0 0 3px rgba(19, 27, 70, 0.08);
@@ -453,6 +464,21 @@ body {
   color: #dc2626;
   font-size: 12px;
   font-weight: 500;
+}
+
+.form-section {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background-color: #f8fafc;
+}
+
+.form-section h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #131b46;
+  margin-bottom: 14px;
 }
 
 /* Delete Confirmation Modal */
