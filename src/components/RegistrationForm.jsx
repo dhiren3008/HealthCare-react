@@ -202,7 +202,51 @@ const RegistrationForm = () => {
               <h3>Medical Information</h3>
               <p>Enter blood group and any relevant medical details.</p>
             </div>
-            <p>Medical fields will be added in Step 7.</p>
+            <div className='wizard-grid'>
+              <div className='full-width'>
+                <FormSelect
+                  label='Blood Group'
+                  name='bloodGroup'
+                  value={formData.bloodGroup}
+                  onChange={handleChange}
+                  options={['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']}
+                  placeholder='Select Blood Group'
+                  required={true}
+                />
+              </div>
+
+              <FormTextarea
+                label='Existing Conditions'
+                name='conditions'
+                value={formData.conditions}
+                onChange={handleChange}
+                placeholder='e.g. Diabetes, Asthma (or None)'
+              />
+
+              <FormTextarea
+                label='Allergies'
+                name='allergies'
+                value={formData.allergies}
+                onChange={handleChange}
+                placeholder='e.g. Penicillin, Peanuts (or None)'
+              />
+
+              <FormTextarea
+                label='Current Medications'
+                name='medications'
+                value={formData.medications}
+                onChange={handleChange}
+                placeholder='Current medications and dosage'
+              />
+
+              <FormTextarea
+                label='Medical History'
+                name='history'
+                value={formData.history}
+                onChange={handleChange}
+                placeholder='Past surgeries, hospitalizations, or family history'
+              />
+            </div>
           </div>
         )}
 
@@ -212,7 +256,38 @@ const RegistrationForm = () => {
               <h3>Emergency Contact</h3>
               <p>Who should we contact in case of an emergency?</p>
             </div>
-            <p>Emergency contact fields will be added in Step 7.</p>
+            <div className='wizard-grid'>
+              <FormInput
+                label='Contact Person'
+                name='emergencyName'
+                value={formData.emergencyName}
+                onChange={handleChange}
+                placeholder='e.g. Suresh Verma'
+                required={true}
+              />
+
+              <FormSelect
+                label='Relationship'
+                name='emergencyRelation'
+                value={formData.emergencyRelation}
+                onChange={handleChange}
+                options={['Parent', 'Spouse', 'Sibling', 'Child', 'Friend', 'Other']}
+                placeholder='Select Relationship'
+                required={true}
+              />
+
+              <div className='full-width'>
+                <FormInput
+                  label='Emergency Mobile'
+                  name='emergencyMobile'
+                  type='tel'
+                  value={formData.emergencyMobile}
+                  onChange={handleChange}
+                  placeholder='e.g. 9876543210'
+                  required={true}
+                />
+              </div>
+            </div>
           </div>
         )}
 
