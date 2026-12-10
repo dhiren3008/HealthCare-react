@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import apiClient, { getErrorMessage } from '../api/client';
 import DoctorDetailsModal from './DoctorDetailsModal';
+import LoadingState from './LoadingState';
 
 const AVAILABILITY_CLASS = {
   Available: 'badge-available',
@@ -143,12 +144,7 @@ const DoctorDirectory = ({ onDoctorsLoaded }) => {
         </select>
       </div>
 
-      {loading && (
-        <div className='status-box' role='status' aria-live='polite'>
-          <div className='spinner' />
-          <p>Loading doctors directory...</p>
-        </div>
-      )}
+      {loading && <LoadingState message='Loading doctors directory...' />}
 
       {!loading && error && (
         <div className='error-state' role='alert'>

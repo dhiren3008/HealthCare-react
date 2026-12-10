@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: healthcare-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /patients
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+  - type: web
+    name: healthcare-react
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false

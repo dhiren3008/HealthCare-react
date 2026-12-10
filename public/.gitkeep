@@ -1,3 +1,0 @@
-git add public/.gitkeep
-git commit -m "Keep public directory for json-server in production"
-git push

@@ -11,6 +11,7 @@ import DeleteModal from './components/DeleteModal';
 import RegistrationForm from './components/RegistrationForm';
 import RegisteredData from './components/RegisteredData';
 import DoctorDirectory from './components/DoctorDirectory';
+import LoadingState from './components/LoadingState';
 import apiClient, { getErrorMessage } from './api/client';
 
 const PATIENTS_PER_PAGE = 10;
@@ -374,12 +375,7 @@ const App = () => {
                 </select>
               </div>
 
-              {patientsLoading && (
-                <div className='status-box' role='status' aria-live='polite'>
-                  <div className='spinner' />
-                  <p>Loading patients...</p>
-                </div>
-              )}
+              {patientsLoading && <LoadingState message='Loading patients...' />}
 
               {!patientsLoading && patientsError && (
                 <div className='error-state' role='alert'>

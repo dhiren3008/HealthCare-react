@@ -1,16 +1,51 @@
-# React + Vite
+# HealthCare React Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite 8 healthcare dashboard backed by a `json-server` mock REST API (`db.json`).
 
-Currently, two official plugins are available:
+## Local Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Requires **Node.js >= 22.12.0**.
 
-## React Compiler
+```bash
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+This starts both servers concurrently:
+- **API (`json-server`):** `http://localhost:3001` (`/patients`, `/doctors`)
+- **Frontend (Vite):** `http://localhost:5173`
 
-## Expanding the ESLint configuration
+### Available Scripts
+- `npm run dev` — Run `json-server` and Vite together
+- `npm run server` — Run `json-server db.json --port 3001`
+- `npm run start` — Production API start command (`json-server db.json`, uses `PORT` env var)
+- `npm run build` — Build frontend bundle into `dist/`
+- `npm run lint` — Run ESLint
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+---
+
+## Deploying on Render
+
+This repository includes a [`render.yaml`](./render.yaml) Blueprint defining two free Render services:
+1. **`healthcare-api`** (Node Web Service) — serves `/patients` and `/doctors` from `db.json`
+2. **`healthcare-react`** (Static Site) — builds `dist/` and connects to `healthcare-api` via `VITE_API_URL`
+
+### Option A: Deploy via Render Blueprint (`render.yaml`)
+1. Push your latest commits to GitHub.
+2. In the [Render Dashboard](https://dashboard.render.com/), click **New +** → **Blueprint** and select this repository.
+3. Render will create `healthcare-api` and `healthcare-react`. When prompted for `VITE_API_URL` on `healthcare-react`, enter the public URL of `healthcare-api` (e.g. `https://healthcare-api.onrender.com`)—or deploy `healthcare-api` first, copy its URL, set `VITE_API_URL` on `healthcare-react`, and trigger **Manual Deploy → Clear build cache & deploy**.
+
+### Option B: Manual Setup on Render
+1. **Backend Web Service:**
+   - **Runtime:** Node
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+   - **Environment Variables:** `NODE_ENV=production`
+2. **Frontend Static Site:**
+   - **Build Command:** `npm install && npm run build`
+   - **Publish Directory:** `dist`
+   - **Environment Variables:** `VITE_API_URL=https://<your-api-service>.onrender.com`
+
+### Free-Tier Notes
+- **Cold starts:** Free Render Web Services sleep after 15 minutes of inactivity and take ~30–50 seconds to wake up. `src/api/client.js` uses a 60s timeout and `LoadingState` surfaces a cold-start message after 4 seconds.
+- **Ephemeral data:** `json-server` writes changes to `db.json` on the container filesystem, so added/edited/deleted patients reset to the initial 22 records whenever the Web Service restarts or redeploys.

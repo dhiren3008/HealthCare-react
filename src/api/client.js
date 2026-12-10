@@ -1,7 +1,21 @@
 import axios from 'axios';
 
+const normalizeBaseUrl = (rawUrl) => {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) {
+    return 'http://localhost:3001';
+  }
+  if (trimmed === '/') {
+    return '/';
+  }
+  const withoutTrailingSlash = trimmed.replace(/\/+$/, '');
+  return /^https?:\/\//i.test(withoutTrailingSlash)
+    ? withoutTrailingSlash
+    : `https://${withoutTrailingSlash}`;
+};
+
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3001',
+  baseURL: normalizeBaseUrl(import.meta.env.VITE_API_URL),
   // Allow enough time for Render free-tier cold starts (~30-50s)
   timeout: 60000,
   headers: {
