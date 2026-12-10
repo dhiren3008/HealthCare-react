@@ -3,10 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "concurrently -n API,WEB -c yellow,cyan \"npm run server\" \"vite\"",
     "dev:vite": "vite",
     "server": "json-server db.json --port 3001",
+    "start": "json-server db.json",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
@@ -14,6 +18,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "axios": "^1.22.0",
+    "json-server": "^1.0.0-beta.15",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5"
@@ -31,7 +36,6 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
-    "json-server": "^1.0.0-beta.15",
     "vite": "^8.4.0"
   }
 }
