@@ -697,7 +697,234 @@ body {
   }
 
   .wizard-grid,
-  .submitted-grid {
+  .submitted-grid,
+  .doctor-detail-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Doctor Directory & API States */
+.status-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 20px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #cbd5e1;
+  border-top-color: #131b46;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error-state {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.error-state-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #991b1b;
+}
+
+.error-state-message {
+  font-size: 13px;
+  color: #b91c1c;
+  margin-bottom: 6px;
+}
+
+.empty-reset-btn {
+  margin-top: 12px;
+}
+
+.doctor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 16px;
+}
+
+.doctor-card {
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.doctor-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 8px 20px rgba(19, 27, 70, 0.08);
+  transform: translateY(-2px);
+}
+
+.doctor-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.doctor-card-top h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #131b46;
+}
+
+.doctor-specialty {
+  font-size: 13px;
+  font-weight: 600;
+  color: #547da3;
+  margin-top: 2px;
+}
+
+.availability-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-available {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-busy {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.badge-leave {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.doctor-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.doctor-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.meta-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #64748b;
+}
+
+.meta-value {
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.doctor-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.doctor-fee {
+  font-size: 13px;
+  font-weight: 700;
+  color: #131b46;
+}
+
+/* Doctor Details Modal */
+.doctor-modal {
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 20px 40px rgba(19, 27, 70, 0.2);
+}
+
+.doctor-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.doctor-id-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #547da3;
+  background-color: #e2e8f0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.doctor-modal-header h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #131b46;
+}
+
+.doctor-modal-specialty {
+  font-size: 13px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.doctor-modal-bio {
+  font-size: 14px;
+  color: #334155;
+  line-height: 1.6;
+  padding: 12px 14px;
+  background-color: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 16px;
+}
+
+.doctor-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 16px;
+  margin-bottom: 18px;
 }

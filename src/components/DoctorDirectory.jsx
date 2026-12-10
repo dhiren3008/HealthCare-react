@@ -1,0 +1,247 @@
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import apiClient, { getErrorMessage } from '../api/client';
+import DoctorDetailsModal from './DoctorDetailsModal';
+
+const AVAILABILITY_CLASS = {
+  Available: 'badge-available',
+  Busy: 'badge-busy',
+  'On Leave': 'badge-leave',
+};
+
+const DoctorDirectory = ({ onDoctorsLoaded }) => {
+  const [doctors, setDoctors] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const [searchName, setSearchName] = useState('');
+  const [specializationFilter, setSpecializationFilter] = useState('All');
+  const [availabilityFilter, setAvailabilityFilter] = useState('All');
+  const [experienceSort, setExperienceSort] = useState('none');
+  const [selectedDoctor, setSelectedDoctor] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchDoctors = async () => {
+      setLoading(true);
+      setError('');
+
+      try {
+        const response = await apiClient.get('/doctors', {
+          signal: controller.signal,
+        });
+        const list = Array.isArray(response.data) ? response.data : [];
+        setDoctors(list);
+        if (onDoctorsLoaded) {
+          onDoctorsLoaded(list);
+        }
+      } catch (err) {
+        if (axios.isCancel(err) || err?.name === 'CanceledError') {
+          return;
+        }
+        setError(getErrorMessage(err, 'Failed to load doctors.'));
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchDoctors();
+
+    return () => {
+      controller.abort();
+    };
+  }, [refreshKey, onDoctorsLoaded]);
+
+  const specializations = [
+    'All',
+    ...Array.from(new Set(doctors.map((doc) => doc.specialization))).sort(),
+  ];
+
+  const query = searchName.trim().toLowerCase();
+
+  const filteredDoctors = doctors.filter((doctor) => {
+    const matchesName = doctor.name.toLowerCase().includes(query);
+    const matchesSpecialization =
+      specializationFilter === 'All' ||
+      doctor.specialization === specializationFilter;
+    const matchesAvailability =
+      availabilityFilter === 'All' ||
+      doctor.availability === availabilityFilter;
+
+    return matchesName && matchesSpecialization && matchesAvailability;
+  });
+
+  const sortedDoctors = [...filteredDoctors];
+  if (experienceSort === 'exp-desc') {
+    sortedDoctors.sort((a, b) => b.experience - a.experience);
+  } else if (experienceSort === 'exp-asc') {
+    sortedDoctors.sort((a, b) => a.experience - b.experience);
+  }
+
+  const handleRefresh = () => {
+    setRefreshKey((prev) => prev + 1);
+  };
+
+  const handleClearFilters = () => {
+    setSearchName('');
+    setSpecializationFilter('All');
+    setAvailabilityFilter('All');
+    setExperienceSort('none');
+  };
+
+  return (
+    <div className='panel'>
+      <div className='panel-header'>
+        <h2>Doctors ({loading ? '...' : sortedDoctors.length})</h2>
+        <button
+          type='button'
+          className='btn-secondary'
+          onClick={handleRefresh}
+          disabled={loading}
+        >
+          {loading ? 'Refreshing...' : 'Refresh'}
+        </button>
+      </div>
+
+      <div className='controls'>
+        <input
+          type='text'
+          maxLength={60}
+          className='search-input'
+          placeholder='Search doctor by name...'
+          value={searchName}
+          onChange={(e) => setSearchName(e.target.value)}
+        />
+        <select
+          className='filter-select'
+          value={specializationFilter}
+          onChange={(e) => setSpecializationFilter(e.target.value)}
+          aria-label='Filter by specialization'
+        >
+          {specializations.map((spec) => (
+            <option key={spec} value={spec}>
+              {spec === 'All' ? 'All Specializations' : spec}
+            </option>
+          ))}
+        </select>
+        <select
+          className='filter-select'
+          value={availabilityFilter}
+          onChange={(e) => setAvailabilityFilter(e.target.value)}
+          aria-label='Filter by availability'
+        >
+          <option value='All'>All Availability</option>
+          <option value='Available'>Available</option>
+          <option value='Busy'>Busy</option>
+          <option value='On Leave'>On Leave</option>
+        </select>
+        <select
+          className='filter-select'
+          value={experienceSort}
+          onChange={(e) => setExperienceSort(e.target.value)}
+          aria-label='Sort by experience'
+        >
+          <option value='none'>Sort: Default</option>
+          <option value='exp-desc'>Experience: High to Low</option>
+          <option value='exp-asc'>Experience: Low to High</option>
+        </select>
+      </div>
+
+      {loading && (
+        <div className='status-box' role='status' aria-live='polite'>
+          <div className='spinner' />
+          <p>Loading doctors directory...</p>
+        </div>
+      )}
+
+      {!loading && error && (
+        <div className='error-state' role='alert'>
+          <p className='error-state-title'>Unable to load doctors</p>
+          <p className='error-state-message'>{error}</p>
+          <button type='button' className='btn-primary' onClick={handleRefresh}>
+            Retry
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && sortedDoctors.length === 0 && (
+        <div className='empty-state'>
+          <p>No doctors match your search or selected filters.</p>
+          {(searchName ||
+            specializationFilter !== 'All' ||
+            availabilityFilter !== 'All' ||
+            experienceSort !== 'none') && (
+            <button
+              type='button'
+              className='btn-secondary empty-reset-btn'
+              onClick={handleClearFilters}
+            >
+              Clear Filters
+            </button>
+          )}
+        </div>
+      )}
+
+      {!loading && !error && sortedDoctors.length > 0 && (
+        <div className='doctor-grid'>
+          {sortedDoctors.map((doctor) => {
+            const badgeClass =
+              AVAILABILITY_CLASS[doctor.availability] || 'badge-leave';
+
+            return (
+              <article key={doctor.id} className='doctor-card'>
+                <div className='doctor-card-top'>
+                  <div>
+                    <h3>{doctor.name}</h3>
+                    <p className='doctor-specialty'>{doctor.specialization}</p>
+                  </div>
+                  <span className={`availability-badge ${badgeClass}`}>
+                    {doctor.availability}
+                  </span>
+                </div>
+
+                <div className='doctor-meta'>
+                  <div className='doctor-meta-row'>
+                    <span className='meta-label'>Qualification</span>
+                    <span className='meta-value'>{doctor.qualification}</span>
+                  </div>
+                  <div className='doctor-meta-row'>
+                    <span className='meta-label'>Experience</span>
+                    <span className='meta-value'>
+                      {doctor.experience}{' '}
+                      {doctor.experience === 1 ? 'year' : 'years'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className='doctor-card-footer'>
+                  <span className='doctor-fee'>
+                    Fee: &#8377;{doctor.consultationFee}
+                  </span>
+                  <button
+                    type='button'
+                    className='btn-edit'
+                    onClick={() => setSelectedDoctor(doctor)}
+                  >
+                    View Details
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      <DoctorDetailsModal
+        doctor={selectedDoctor}
+        onClose={() => setSelectedDoctor(null)}
+      />
+    </div>
+  );
+};
+
+export default DoctorDirectory;
