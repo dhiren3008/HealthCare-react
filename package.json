@@ -10,7 +10,7 @@
     "dev": "concurrently -n API,WEB -c yellow,cyan \"npm run server\" \"vite\"",
     "dev:vite": "vite",
     "server": "json-server db.json --port 3001",
-    "start": "json-server db.json",
+    "start": "json-server db.json -s dist -h 0.0.0.0",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

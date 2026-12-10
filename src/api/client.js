@@ -3,7 +3,7 @@ import axios from 'axios';
 const normalizeBaseUrl = (rawUrl) => {
   const trimmed = (rawUrl || '').trim();
   if (!trimmed) {
-    return 'http://localhost:3001';
+    return import.meta.env.DEV ? 'http://localhost:3001' : '';
   }
   if (trimmed === '/') {
     return '/';
@@ -28,9 +28,9 @@ export const getErrorMessage = (error, fallback = 'Something went wrong.') => {
     return `Request failed (${error.response.status}): ${error.response.statusText || fallback}`;
   }
   if (error?.request) {
-    return import.meta.env.VITE_API_URL
-      ? 'Cannot reach the API server. If it is waking up from sleep, please retry in a few seconds.'
-      : 'Cannot reach the API server. Make sure json-server is running on port 3001.';
+    return import.meta.env.DEV && !import.meta.env.VITE_API_URL
+      ? 'Cannot reach the API server. Make sure json-server is running on port 3001.'
+      : 'Cannot reach the API server. If it is waking up from sleep, please retry in a few seconds.';
   }
   return error?.message || fallback;
 };

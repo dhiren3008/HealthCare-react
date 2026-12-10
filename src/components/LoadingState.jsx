@@ -10,7 +10,7 @@ const LoadingState = ({ message }) => {
   const [showColdStartHint, setShowColdStartHint] = useState(false);
 
   useEffect(() => {
-    if (!import.meta.env.VITE_API_URL) {
+    if (!import.meta.env.PROD && !import.meta.env.VITE_API_URL) {
       return undefined;
     }
 
