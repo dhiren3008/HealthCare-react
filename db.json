@@ -1,0 +1,348 @@
+{
+  "patients": [
+    {
+      "id": "P001",
+      "name": "Aarav Sharma",
+      "age": 34,
+      "gender": "Male",
+      "contact": "9876543210",
+      "registrationDate": "2026-11-02",
+      "status": "Active"
+    },
+    {
+      "id": "P002",
+      "name": "Priya Patel",
+      "age": 28,
+      "gender": "Female",
+      "contact": "9876501234",
+      "registrationDate": "2026-11-05",
+      "status": "Discharged"
+    },
+    {
+      "id": "P003",
+      "name": "Rohan Verma",
+      "age": 45,
+      "gender": "Male",
+      "contact": "9823456789",
+      "registrationDate": "2026-11-08",
+      "status": "Admitted"
+    },
+    {
+      "id": "P004",
+      "name": "Neha Gupta",
+      "age": 31,
+      "gender": "Female",
+      "contact": "9811223344",
+      "registrationDate": "2026-11-10",
+      "status": "Active"
+    },
+    {
+      "id": "P005",
+      "name": "Karan Singh",
+      "age": 52,
+      "gender": "Male",
+      "contact": "9899887766",
+      "registrationDate": "2026-11-12",
+      "status": "Admitted"
+    },
+    {
+      "id": "P006",
+      "name": "Ananya Iyer",
+      "age": 24,
+      "gender": "Female",
+      "contact": "9765432109",
+      "registrationDate": "2026-11-14",
+      "status": "Active"
+    },
+    {
+      "id": "P007",
+      "name": "Vikram Joshi",
+      "age": 60,
+      "gender": "Male",
+      "contact": "9845012345",
+      "registrationDate": "2026-11-15",
+      "status": "Discharged"
+    },
+    {
+      "id": "P008",
+      "name": "Sneha Reddy",
+      "age": 39,
+      "gender": "Female",
+      "contact": "9900112233",
+      "registrationDate": "2026-11-18",
+      "status": "Active"
+    },
+    {
+      "id": "P009",
+      "name": "Arjun Nair",
+      "age": 29,
+      "gender": "Male",
+      "contact": "9820192837",
+      "registrationDate": "2026-11-19",
+      "status": "Discharged"
+    },
+    {
+      "id": "P010",
+      "name": "Meera Kulkarni",
+      "age": 42,
+      "gender": "Female",
+      "contact": "9731245678",
+      "registrationDate": "2026-11-21",
+      "status": "Admitted"
+    },
+    {
+      "id": "P011",
+      "name": "Kabir Mehta",
+      "age": 19,
+      "gender": "Male",
+      "contact": "9654321890",
+      "registrationDate": "2026-11-23",
+      "status": "Active"
+    },
+    {
+      "id": "P012",
+      "name": "Pooja Deshmukh",
+      "age": 36,
+      "gender": "Female",
+      "contact": "9887766554",
+      "registrationDate": "2026-11-24",
+      "status": "Active"
+    },
+    {
+      "id": "P013",
+      "name": "Samira Khan",
+      "age": 27,
+      "gender": "Other",
+      "contact": "9812345670",
+      "registrationDate": "2026-11-25",
+      "status": "Active"
+    },
+    {
+      "id": "P014",
+      "name": "Rahul Malhotra",
+      "age": 48,
+      "gender": "Male",
+      "contact": "9911002233",
+      "registrationDate": "2026-11-27",
+      "status": "Admitted"
+    },
+    {
+      "id": "P015",
+      "name": "Divya Menon",
+      "age": 33,
+      "gender": "Female",
+      "contact": "9844556677",
+      "registrationDate": "2026-11-28",
+      "status": "Discharged"
+    },
+    {
+      "id": "P016",
+      "name": "Siddharth Rao",
+      "age": 55,
+      "gender": "Male",
+      "contact": "9778899001",
+      "registrationDate": "2026-11-30",
+      "status": "Active"
+    },
+    {
+      "id": "P017",
+      "name": "Riya Chatterjee",
+      "age": 22,
+      "gender": "Female",
+      "contact": "9830112233",
+      "registrationDate": "2026-12-01",
+      "status": "Active"
+    },
+    {
+      "id": "P018",
+      "name": "Devansh Kapoor",
+      "age": 41,
+      "gender": "Male",
+      "contact": "9867543211",
+      "registrationDate": "2026-12-02",
+      "status": "Discharged"
+    },
+    {
+      "id": "P019",
+      "name": "Nisha Agarwal",
+      "age": 50,
+      "gender": "Female",
+      "contact": "9922334455",
+      "registrationDate": "2026-12-04",
+      "status": "Admitted"
+    },
+    {
+      "id": "P020",
+      "name": "Alex Dsouza",
+      "age": 30,
+      "gender": "Other",
+      "contact": "9855443322",
+      "registrationDate": "2026-12-05",
+      "status": "Active"
+    },
+    {
+      "id": "P021",
+      "name": "Tanvi Bansal",
+      "age": 26,
+      "gender": "Female",
+      "contact": "9711223344",
+      "registrationDate": "2026-12-06",
+      "status": "Active"
+    },
+    {
+      "id": "P022",
+      "name": "Manish Tiwari",
+      "age": 64,
+      "gender": "Male",
+      "contact": "9933445566",
+      "registrationDate": "2026-12-07",
+      "status": "Admitted"
+    }
+  ],
+  "doctors": [
+    {
+      "id": "D001",
+      "name": "Dr. Rajesh Mehta",
+      "specialization": "Cardiology",
+      "qualification": "MBBS, MD, DM (Cardiology)",
+      "experience": 15,
+      "availability": "Available",
+      "consultationFee": 1200,
+      "email": "rajesh.mehta@healthcare.org",
+      "phone": "9820112233",
+      "department": "Heart & Vascular Care - Room 204",
+      "timings": "Mon - Fri, 09:30 AM - 02:30 PM",
+      "languages": ["English", "Hindi", "Gujarati"],
+      "rating": 4.9,
+      "bio": "Senior interventional cardiologist specializing in preventive heart care, echocardiography, and complex coronary procedures."
+    },
+    {
+      "id": "D002",
+      "name": "Dr. Anjali Kapoor",
+      "specialization": "Dermatology",
+      "qualification": "MBBS, MD (Dermatology)",
+      "experience": 9,
+      "availability": "Available",
+      "consultationFee": 800,
+      "email": "anjali.kapoor@healthcare.org",
+      "phone": "9811445566",
+      "department": "Skin & Laser Clinic - Room 108",
+      "timings": "Mon - Sat, 10:00 AM - 04:00 PM",
+      "languages": ["English", "Hindi", "Punjabi"],
+      "rating": 4.7,
+      "bio": "Clinical and aesthetic dermatologist experienced in chronic skin allergies, pediatric dermatology, and laser treatments."
+    },
+    {
+      "id": "D003",
+      "name": "Dr. Vikram Nair",
+      "specialization": "Orthopedics",
+      "qualification": "MBBS, MS (Orthopedics)",
+      "experience": 12,
+      "availability": "Busy",
+      "consultationFee": 1000,
+      "email": "vikram.nair@healthcare.org",
+      "phone": "9845667788",
+      "department": "Bone & Joint Center - Room 302",
+      "timings": "Mon - Fri, 11:00 AM - 05:00 PM",
+      "languages": ["English", "Malayalam", "Hindi"],
+      "rating": 4.8,
+      "bio": "Orthopedic surgeon focusing on sports injuries, arthroscopic knee and shoulder repair, and joint replacement rehabilitation."
+    },
+    {
+      "id": "D004",
+      "name": "Dr. Kavita Deshmukh",
+      "specialization": "Pediatrics",
+      "qualification": "MBBS, DCH, MD (Pediatrics)",
+      "experience": 11,
+      "availability": "Available",
+      "consultationFee": 700,
+      "email": "kavita.deshmukh@healthcare.org",
+      "phone": "9881223344",
+      "department": "Child & Neonatal Care - Room 102",
+      "timings": "Tue - Sun, 09:00 AM - 01:30 PM",
+      "languages": ["English", "Marathi", "Hindi"],
+      "rating": 4.9,
+      "bio": "Pediatrician dedicated to newborn care, childhood immunizations, nutrition counseling, and developmental monitoring."
+    },
+    {
+      "id": "D005",
+      "name": "Dr. Farhan Siddiqui",
+      "specialization": "Neurology",
+      "qualification": "MBBS, MD, DM (Neurology)",
+      "experience": 18,
+      "availability": "On Leave",
+      "consultationFee": 1500,
+      "email": "farhan.siddiqui@healthcare.org",
+      "phone": "9900223344",
+      "department": "Neuroscience Wing - Room 401",
+      "timings": "Mon - Thu, 10:30 AM - 03:30 PM",
+      "languages": ["English", "Hindi", "Urdu"],
+      "rating": 4.8,
+      "bio": "Consultant neurologist treating migraine disorders, epilepsy, stroke recovery, and neuromuscular conditions."
+    },
+    {
+      "id": "D006",
+      "name": "Dr. Meenakshi Iyer",
+      "specialization": "General Medicine",
+      "qualification": "MBBS, MD (Internal Medicine)",
+      "experience": 7,
+      "availability": "Available",
+      "consultationFee": 600,
+      "email": "meenakshi.iyer@healthcare.org",
+      "phone": "9765112233",
+      "department": "Outpatient General Wing - Room 105",
+      "timings": "Mon - Sat, 08:30 AM - 01:30 PM",
+      "languages": ["English", "Tamil", "Hindi"],
+      "rating": 4.6,
+      "bio": "Internal medicine specialist managing diabetes, hypertension, thyroid disorders, and preventive adult health checkups."
+    },
+    {
+      "id": "D007",
+      "name": "Dr. Arjun Malhotra",
+      "specialization": "Cardiology",
+      "qualification": "MBBS, MD (Medicine), DNB (Cardiology)",
+      "experience": 6,
+      "availability": "Busy",
+      "consultationFee": 950,
+      "email": "arjun.malhotra@healthcare.org",
+      "phone": "9810998877",
+      "department": "Heart & Vascular Care - Room 206",
+      "timings": "Mon - Sat, 01:00 PM - 06:00 PM",
+      "languages": ["English", "Hindi"],
+      "rating": 4.5,
+      "bio": "Non-invasive cardiologist specializing in cardiac stress testing, arrhythmia management, and lipid control."
+    },
+    {
+      "id": "D008",
+      "name": "Dr. Shalini Chatterjee",
+      "specialization": "Pediatrics",
+      "qualification": "MBBS, MD (Pediatrics)",
+      "experience": 14,
+      "availability": "On Leave",
+      "consultationFee": 850,
+      "email": "shalini.chatterjee@healthcare.org",
+      "phone": "9830445566",
+      "department": "Child & Neonatal Care - Room 104",
+      "timings": "Mon - Fri, 10:00 AM - 03:00 PM",
+      "languages": ["English", "Bengali", "Hindi"],
+      "rating": 4.8,
+      "bio": "Pediatric asthma and allergy specialist with over a decade of experience in acute pediatric care."
+    },
+    {
+      "id": "D009",
+      "name": "Dr. Nikhil Kulkarni",
+      "specialization": "Orthopedics",
+      "qualification": "MBBS, DNB (Orthopedics)",
+      "experience": 4,
+      "availability": "Available",
+      "consultationFee": 750,
+      "email": "nikhil.kulkarni@healthcare.org",
+      "phone": "9730556677",
+      "department": "Bone & Joint Center - Room 305",
+      "timings": "Wed - Sun, 09:30 AM - 02:30 PM",
+      "languages": ["English", "Marathi", "Hindi"],
+      "rating": 4.4,
+      "bio": "Orthopedic consultant focused on fracture management, spine posture care, and physiotherapy coordination."
+    }
+  ]
+}
