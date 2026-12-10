@@ -13,6 +13,8 @@ import RegisteredData from './components/RegisteredData';
 import DoctorDirectory from './components/DoctorDirectory';
 import apiClient, { getErrorMessage } from './api/client';
 
+const PATIENTS_PER_PAGE = 10;
+
 const getNextPatientId = (list) => {
   const maxNum = list.reduce((max, patient) => {
     const num = parseInt(String(patient.id).replace(/^P/i, ''), 10);
@@ -36,6 +38,7 @@ const App = () => {
   const [genderFilter, setGenderFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [sortBy, setSortBy] = useState('none');
+  const [currentPage, setCurrentPage] = useState(1);
   const [registeredPatients, setRegisteredPatients] = useState([]);
   const [nextRegId, setNextRegId] = useState(1);
   const [editingRegistration, setEditingRegistration] = useState(null);
@@ -127,6 +130,17 @@ const App = () => {
     );
   }
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(sortedPatients.length / PATIENTS_PER_PAGE)
+  );
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * PATIENTS_PER_PAGE;
+  const paginatedPatients = sortedPatients.slice(
+    startIndex,
+    startIndex + PATIENTS_PER_PAGE
+  );
+
   const handleDeleteClick = (patient) => {
     setDeletingPatient(patient);
   };
@@ -182,6 +196,7 @@ const App = () => {
         };
         const response = await apiClient.post('/patients', newPatient);
         setPatients((prev) => [response.data, ...prev]);
+        setCurrentPage(1);
       }
 
       setPatientsError('');
@@ -312,12 +327,18 @@ const App = () => {
                   className='search-input'
                   placeholder='Search by name or mobile...'
                   value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
+                  onChange={(e) => {
+                    setSearchText(e.target.value);
+                    setCurrentPage(1);
+                  }}
                 />
                 <select
                   className='filter-select'
                   value={genderFilter}
-                  onChange={(e) => setGenderFilter(e.target.value)}
+                  onChange={(e) => {
+                    setGenderFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
                 >
                   <option value='All'>All Genders</option>
                   <option value='Male'>Male</option>
@@ -327,7 +348,10 @@ const App = () => {
                 <select
                   className='filter-select'
                   value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
                 >
                   <option value='All'>All Statuses</option>
                   <option value='Active'>Active</option>
@@ -337,7 +361,10 @@ const App = () => {
                 <select
                   className='filter-select'
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
+                  onChange={(e) => {
+                    setSortBy(e.target.value);
+                    setCurrentPage(1);
+                  }}
                 >
                   <option value='none'>Sort: Default</option>
                   <option value='name-asc'> Name(A-Z)</option>
@@ -369,11 +396,39 @@ const App = () => {
               )}
 
               {!patientsLoading && !patientsError && (
-                <PatientTable
-                  onEdit={handleEditClick}
-                  onDelete={handleDeleteClick}
-                  patients={sortedPatients}
-                />
+                <>
+                  <PatientTable
+                    onEdit={handleEditClick}
+                    onDelete={handleDeleteClick}
+                    patients={paginatedPatients}
+                  />
+
+                  {totalPages > 1 && (
+                    <div className='pagination'>
+                      <button
+                        type='button'
+                        className='btn-secondary'
+                        disabled={safePage === 1}
+                        onClick={() => setCurrentPage(safePage - 1)}
+                      >
+                        Prev
+                      </button>
+
+                      <span className='pagination-info'>
+                        Page {safePage} of {totalPages}
+                      </span>
+
+                      <button
+                        type='button'
+                        className='btn-secondary'
+                        disabled={safePage === totalPages}
+                        onClick={() => setCurrentPage(safePage + 1)}
+                      >
+                        Next
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           )}
