@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import axios from 'axios';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import StatCard from './components/StatCard';
@@ -9,12 +10,25 @@ import PatientForm from './components/PatientForm';
 import DeleteModal from './components/DeleteModal';
 import RegistrationForm from './components/RegistrationForm';
 import RegisteredData from './components/RegisteredData';
-import initialPatients from './data/patients'; //data
+import DoctorDirectory from './components/DoctorDirectory';
+import apiClient, { getErrorMessage } from './api/client';
+
+const getNextPatientId = (list) => {
+  const maxNum = list.reduce((max, patient) => {
+    const num = parseInt(String(patient.id).replace(/^P/i, ''), 10);
+    return Number.isNaN(num) ? max : Math.max(max, num);
+  }, 0);
+  return 'P' + String(maxNum + 1).padStart(3, '0');
+};
 
 const App = () => {
   const [activeTab, setActiveTab] = useState('Dashboard');
-  const [patients, setPatients] = useState(initialPatients);
-  const [nextId, setNextId] = useState(initialPatients.length + 1);
+  const [patients, setPatients] = useState([]);
+  const [patientsLoading, setPatientsLoading] = useState(true);
+  const [patientsError, setPatientsError] = useState('');
+  const [patientsRefreshKey, setPatientsRefreshKey] = useState(0);
+  const [doctorCount, setDoctorCount] = useState(0);
+
   const [showForm, setShowForm] = useState(false);
   const [editingPatient, setEditingPatient] = useState(null);
   const [deletingPatient, setDeletingPatient] = useState(null);
@@ -25,6 +39,63 @@ const App = () => {
   const [registeredPatients, setRegisteredPatients] = useState([]);
   const [nextRegId, setNextRegId] = useState(1);
   const [editingRegistration, setEditingRegistration] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadPatients = async () => {
+      setPatientsLoading(true);
+      setPatientsError('');
+      try {
+        const response = await apiClient.get('/patients', {
+          signal: controller.signal,
+        });
+        setPatients(Array.isArray(response.data) ? response.data : []);
+      } catch (err) {
+        if (axios.isCancel(err) || err?.name === 'CanceledError') {
+          return;
+        }
+        setPatientsError(getErrorMessage(err, 'Failed to load patients.'));
+      } finally {
+        if (!controller.signal.aborted) {
+          setPatientsLoading(false);
+        }
+      }
+    };
+
+    loadPatients();
+
+    return () => {
+      controller.abort();
+    };
+  }, [patientsRefreshKey]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadDoctorCount = async () => {
+      try {
+        const response = await apiClient.get('/doctors', {
+          signal: controller.signal,
+        });
+        if (Array.isArray(response.data)) {
+          setDoctorCount(response.data.length);
+        }
+      } catch {
+        // DoctorDirectory handles and displays doctor fetch errors
+      }
+    };
+
+    loadDoctorCount();
+
+    return () => {
+      controller.abort();
+    };
+  }, []);
+
+  const handleDoctorsLoaded = useCallback((loadedDoctors) => {
+    setDoctorCount(loadedDoctors.length);
+  }, []);
 
   const query = searchText.trim().toLowerCase();
   const visiblePatients = patients.filter((patient) => {
@@ -60,12 +131,22 @@ const App = () => {
     setDeletingPatient(patient);
   };
 
-  const handleConfirmDelete = () => {
-    const updatedPatients = patients.filter(
-      (patient) => patient.id !== deletingPatient.id
-    );
-    setPatients(updatedPatients);
-    setDeletingPatient(null);
+  const handleConfirmDelete = async () => {
+    if (!deletingPatient) {
+      return;
+    }
+
+    try {
+      await apiClient.delete(`/patients/${deletingPatient.id}`);
+      setPatients((prev) =>
+        prev.filter((patient) => patient.id !== deletingPatient.id)
+      );
+      setPatientsError('');
+      setDeletingPatient(null);
+    } catch (err) {
+      setPatientsError(getErrorMessage(err, 'Failed to delete patient.'));
+      setDeletingPatient(null);
+    }
   };
 
   const handleEditClick = (patient) => {
@@ -78,29 +159,36 @@ const App = () => {
     setEditingPatient(null);
   };
 
-  const handleSavePatient = (patientData) => {
-    if (editingPatient) {
-      const updatedPatients = patients.map((patient) => {
-        if (patient.id === editingPatient.id) {
-          return {
+  const handleSavePatient = async (patientData) => {
+    try {
+      if (editingPatient) {
+        const response = await apiClient.put(
+          `/patients/${editingPatient.id}`,
+          {
             id: editingPatient.id,
             ...patientData,
-          };
-        }
-        return patient;
-      });
-      setPatients(updatedPatients);
-    } else {
-      const formattedId = 'P' + String(nextId).padStart(3, '0');
-      const newPatient = {
-        id: formattedId,
-        ...patientData,
-      };
-      setPatients([newPatient, ...patients]);
-      setNextId(nextId + 1);
-    }
+          }
+        );
+        const updatedRecord = response.data;
+        setPatients((prev) =>
+          prev.map((patient) =>
+            patient.id === editingPatient.id ? updatedRecord : patient
+          )
+        );
+      } else {
+        const newPatient = {
+          id: getNextPatientId(patients),
+          ...patientData,
+        };
+        const response = await apiClient.post('/patients', newPatient);
+        setPatients((prev) => [response.data, ...prev]);
+      }
 
-    handleCloseForm();
+      setPatientsError('');
+      handleCloseForm();
+    } catch (err) {
+      setPatientsError(getErrorMessage(err, 'Failed to save patient.'));
+    }
   };
 
   const handleSaveRegistration = (regData) => {
@@ -155,6 +243,9 @@ const App = () => {
   } else if (activeTab === 'Registered Data') {
     headerTitle = 'Registered Data';
     headerSubtitle = 'View and edit submitted patient registrations';
+  } else if (activeTab === 'Doctors') {
+    headerTitle = 'Doctor Directory';
+    headerSubtitle = 'Browse doctors, specializations, experience, and availability';
   }
 
   return (
@@ -166,8 +257,8 @@ const App = () => {
           {activeTab === 'Dashboard' && (
             <>
               <div className='stats'>
-                <StatCard title='Total Patients' value={120} />
-                <StatCard title='Total Doctors' value={8} />
+                <StatCard title='Total Patients' value={patients.length} />
+                <StatCard title='Total Doctors' value={doctorCount} />
                 <StatCard title="Today's Appointments" value={14} />
                 <StatCard title='Completed Consultations' value={9} />
                 <StatCard title='Pending Appointments' value={5} />
@@ -182,17 +273,19 @@ const App = () => {
           {activeTab === 'Patients' && (
             <div className='panel'>
               <div className='panel-header'>
-                <h2>Patients ({sortedPatients.length})</h2>
-                <button
-                  type='button'
-                  className='btn-primary'
-                  onClick={() => {
-                    setEditingPatient(null);
-                    setShowForm(true);
-                  }}
-                >
-                  + Add Patient
-                </button>
+                <h2>Patients ({patientsLoading ? '...' : sortedPatients.length})</h2>
+                <div className='action-buttons'>
+                  <button
+                    type='button'
+                    className='btn-primary'
+                    onClick={() => {
+                      setEditingPatient(null);
+                      setShowForm(true);
+                    }}
+                  >
+                    + Add Patient
+                  </button>
+                </div>
               </div>
 
               {showForm && (
@@ -253,11 +346,35 @@ const App = () => {
                   <option value='date-asc'> Oldest First</option>
                 </select>
               </div>
-              <PatientTable
-                onEdit={handleEditClick}
-                onDelete={handleDeleteClick}
-                patients={sortedPatients}
-              />
+
+              {patientsLoading && (
+                <div className='status-box' role='status' aria-live='polite'>
+                  <div className='spinner' />
+                  <p>Loading patients...</p>
+                </div>
+              )}
+
+              {!patientsLoading && patientsError && (
+                <div className='error-state' role='alert'>
+                  <p className='error-state-title'>Unable to sync patients</p>
+                  <p className='error-state-message'>{patientsError}</p>
+                  <button
+                    type='button'
+                    className='btn-primary'
+                    onClick={() => setPatientsRefreshKey((k) => k + 1)}
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+
+              {!patientsLoading && !patientsError && (
+                <PatientTable
+                  onEdit={handleEditClick}
+                  onDelete={handleDeleteClick}
+                  patients={sortedPatients}
+                />
+              )}
             </div>
           )}
 
@@ -275,6 +392,10 @@ const App = () => {
               records={registeredPatients}
               onEdit={handleEditRegistration}
             />
+          )}
+
+          {activeTab === 'Doctors' && (
+            <DoctorDirectory onDoctorsLoaded={handleDoctorsLoaded} />
           )}
         </div>
       </div>

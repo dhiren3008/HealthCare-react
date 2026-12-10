@@ -97,14 +97,6 @@ const DoctorDirectory = ({ onDoctorsLoaded }) => {
     <div className='panel'>
       <div className='panel-header'>
         <h2>Doctors ({loading ? '...' : sortedDoctors.length})</h2>
-        <button
-          type='button'
-          className='btn-secondary'
-          onClick={handleRefresh}
-          disabled={loading}
-        >
-          {loading ? 'Refreshing...' : 'Refresh'}
-        </button>
       </div>
 
       <div className='controls'>
