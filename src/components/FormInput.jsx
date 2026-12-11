@@ -15,6 +15,7 @@ const FormInput = (props) => {
         max={props.max}
         inputMode={props.inputMode}
         readOnly={props.readOnly}
+        disabled={props.disabled}
         className={props.error ? 'input-error' : ''}
       />
       {props.error && <p className='field-error'>{props.error}</p>}

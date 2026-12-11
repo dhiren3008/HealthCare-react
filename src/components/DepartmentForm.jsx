@@ -22,6 +22,10 @@ const DepartmentForm = (props) => {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    if (props.isSaving) {
+      return;
+    }
+
     const newErrors = {};
     const trimmedName = name.trim();
     const trimmedDescription = description.trim();
@@ -61,7 +65,7 @@ const DepartmentForm = (props) => {
   };
 
   const handleOverlayClick = (e) => {
-    if (e.target === e.currentTarget) {
+    if (e.target === e.currentTarget && !props.isSaving) {
       props.onCancel();
     }
   };
@@ -76,6 +80,12 @@ const DepartmentForm = (props) => {
         aria-modal='true'
       >
         <h3>{editing ? 'Edit Department' : 'Add New Department'}</h3>
+
+        {props.saveError && (
+          <p className='form-error' role='alert'>
+            {props.saveError}
+          </p>
+        )}
 
         <div className='form-grid'>
           <FormInput
@@ -121,12 +131,21 @@ const DepartmentForm = (props) => {
         />
 
         <div className='form-actions'>
-          <button type='submit' className='btn-primary'>
-            {editing ? 'Update Department' : 'Save Department'}
+          <button
+            type='submit'
+            className='btn-primary'
+            disabled={props.isSaving}
+          >
+            {props.isSaving
+              ? 'Saving...'
+              : editing
+                ? 'Update Department'
+                : 'Save Department'}
           </button>
           <button
             type='button'
             className='btn-secondary'
+            disabled={props.isSaving}
             onClick={props.onCancel}
           >
             Cancel

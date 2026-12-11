@@ -5,6 +5,7 @@ import LoadingState from './LoadingState';
 import DepartmentDetails from './DepartmentDetails';
 import DepartmentForm from './DepartmentForm';
 import DeleteModal from './DeleteModal';
+import ManageSpecializationsModal from './ManageSpecializationsModal';
 
 const getNextDepartmentId = (list) => {
   const maxNum = list.reduce((max, dept) => {
@@ -41,9 +42,11 @@ const DepartmentManagement = () => {
   const [searchName, setSearchName] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [selectedDepartmentId, setSelectedDepartmentId] = useState(null);
+  const [managingDepartmentId, setManagingDepartmentId] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -112,6 +115,17 @@ const DepartmentManagement = () => {
     departments.find((department) => department.id === selectedDepartmentId) ||
     null;
 
+  const managedDepartment =
+    departments.find((department) => department.id === managingDepartmentId) ||
+    null;
+
+  const getMatchingDoctors = (specializationName) => {
+    const target = (specializationName || '').trim().toLowerCase();
+    return doctors.filter(
+      (doc) => (doc.specialization || '').trim().toLowerCase() === target
+    );
+  };
+
   const handleClearFilters = () => {
     setSearchName('');
     setStatusFilter('All');
@@ -130,6 +144,11 @@ const DepartmentManagement = () => {
   };
 
   const handleSaveDepartment = async (formData) => {
+    if (isSaving) {
+      return;
+    }
+
+    setIsSaving(true);
     try {
       if (editingDepartment) {
         const response = await apiClient.patch(
@@ -156,7 +175,19 @@ const DepartmentManagement = () => {
       handleCloseForm();
     } catch (err) {
       setSaveError(getErrorMessage(err, 'Failed to save department.'));
+    } finally {
+      setIsSaving(false);
     }
+  };
+
+  const patchDoctorSpecialization = async (doctorId, specializationName) => {
+    const response = await apiClient.patch(`/doctors/${doctorId}`, {
+      specialization: specializationName,
+    });
+    const updatedDoctor = response.data;
+    setDoctors((prev) =>
+      prev.map((doc) => (doc.id === doctorId ? updatedDoctor : doc))
+    );
   };
 
   // Shared helper so Add, Edit, and Delete specialization all save the same way
@@ -164,28 +195,21 @@ const DepartmentManagement = () => {
     departmentId,
     nextSpecializations
   ) => {
-    try {
-      const response = await apiClient.patch(`/departments/${departmentId}`, {
-        specializations: nextSpecializations,
-      });
-      const updatedDepartment = response.data;
-      setDepartments((prev) =>
-        prev.map((dept) =>
-          dept.id === departmentId ? updatedDepartment : dept
-        )
-      );
-      setSaveError('');
-      return true;
-    } catch (err) {
-      setSaveError(getErrorMessage(err, 'Failed to update specializations.'));
-      return false;
-    }
+    const response = await apiClient.patch(`/departments/${departmentId}`, {
+      specializations: nextSpecializations,
+    });
+    const updatedDepartment = response.data;
+    setDepartments((prev) =>
+      prev.map((dept) =>
+        dept.id === departmentId ? updatedDepartment : dept
+      )
+    );
   };
 
-  const handleAddSpecialization = (departmentId, specName) => {
+  const handleAddSpecialization = async (departmentId, specName, doctorId) => {
     const targetDept = departments.find((dept) => dept.id === departmentId);
-    if (!targetDept) {
-      return Promise.resolve(false);
+    if (!targetDept || isSaving) {
+      return false;
     }
 
     const newSpec = {
@@ -193,31 +217,76 @@ const DepartmentManagement = () => {
       name: specName,
     };
     const nextSpecializations = [...(targetDept.specializations || []), newSpec];
-    return saveDepartmentSpecializations(departmentId, nextSpecializations);
+
+    setIsSaving(true);
+    try {
+      await saveDepartmentSpecializations(departmentId, nextSpecializations);
+      if (doctorId) {
+        await patchDoctorSpecialization(doctorId, specName);
+      }
+      setSaveError('');
+      return true;
+    } catch (err) {
+      setSaveError(getErrorMessage(err, 'Failed to add specialization.'));
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleUpdateSpecialization = (departmentId, specId, specName) => {
+  const handleUpdateSpecialization = async (departmentId, specId, specName) => {
     const targetDept = departments.find((dept) => dept.id === departmentId);
-    if (!targetDept) {
-      return Promise.resolve(false);
+    if (!targetDept || isSaving) {
+      return false;
     }
 
+    const oldSpec = (targetDept.specializations || []).find(
+      (spec) => spec.id === specId
+    );
     const nextSpecializations = (targetDept.specializations || []).map((spec) =>
       spec.id === specId ? { ...spec, name: specName } : spec
     );
-    return saveDepartmentSpecializations(departmentId, nextSpecializations);
+
+    setIsSaving(true);
+    try {
+      await saveDepartmentSpecializations(departmentId, nextSpecializations);
+
+      if (
+        oldSpec &&
+        oldSpec.name.trim().toLowerCase() !== specName.trim().toLowerCase()
+      ) {
+        const matchingDoctors = getMatchingDoctors(oldSpec.name);
+        for (const doc of matchingDoctors) {
+          await patchDoctorSpecialization(doc.id, specName);
+        }
+      }
+
+      setSaveError('');
+      return true;
+    } catch (err) {
+      setSaveError(getErrorMessage(err, 'Failed to update specialization.'));
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleDeleteSpecialization = (departmentId, specId) => {
-    const targetDept = departments.find((dept) => dept.id === departmentId);
-    if (!targetDept) {
-      return Promise.resolve(false);
+  const handleAssignDoctor = async (doctorId, specializationName) => {
+    if (!doctorId || isSaving) {
+      return false;
     }
 
-    const nextSpecializations = (targetDept.specializations || []).filter(
-      (spec) => spec.id !== specId
-    );
-    return saveDepartmentSpecializations(departmentId, nextSpecializations);
+    setIsSaving(true);
+    try {
+      await patchDoctorSpecialization(doctorId, specializationName);
+      setSaveError('');
+      return true;
+    } catch (err) {
+      setSaveError(getErrorMessage(err, 'Failed to assign doctor.'));
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleRequestDeleteDepartment = (department) => {
@@ -239,34 +308,57 @@ const DepartmentManagement = () => {
   };
 
   const handleConfirmDelete = async () => {
-    if (!deleteTarget) {
+    if (!deleteTarget || isSaving) {
       return;
     }
 
     if (deleteTarget.type === 'department') {
       const dept = deleteTarget.department;
+      setIsSaving(true);
       try {
         await apiClient.delete(`/departments/${dept.id}`);
         setDepartments((prev) => prev.filter((item) => item.id !== dept.id));
         if (selectedDepartmentId === dept.id) {
           setSelectedDepartmentId(null);
         }
+        if (managingDepartmentId === dept.id) {
+          setManagingDepartmentId(null);
+        }
         if (editingDepartment && editingDepartment.id === dept.id) {
           handleCloseForm();
         }
         setSaveError('');
+        setDeleteTarget(null);
       } catch (err) {
         setSaveError(getErrorMessage(err, 'Failed to delete department.'));
       } finally {
-        setDeleteTarget(null);
+        setIsSaving(false);
       }
       return;
     }
 
     if (deleteTarget.type === 'specialization') {
       const { department, specialization } = deleteTarget;
-      await handleDeleteSpecialization(department.id, specialization.id);
-      setDeleteTarget(null);
+      const targetDept = departments.find((dept) => dept.id === department.id);
+      if (!targetDept) {
+        setDeleteTarget(null);
+        return;
+      }
+
+      const nextSpecializations = (targetDept.specializations || []).filter(
+        (spec) => spec.id !== specialization.id
+      );
+
+      setIsSaving(true);
+      try {
+        await saveDepartmentSpecializations(department.id, nextSpecializations);
+        setSaveError('');
+        setDeleteTarget(null);
+      } catch (err) {
+        setSaveError(getErrorMessage(err, 'Failed to delete specialization.'));
+      } finally {
+        setIsSaving(false);
+      }
     }
   };
 
@@ -285,8 +377,16 @@ const DepartmentManagement = () => {
       } inside this department.`;
     }
   } else if (deleteTarget && deleteTarget.type === 'specialization') {
+    const assignedCount = getMatchingDoctors(
+      deleteTarget.specialization.name
+    ).length;
     deleteTitle = 'Delete Specialization';
     deleteMessage = `Are you sure you want to delete "${deleteTarget.specialization.name}" from ${deleteTarget.department.name}?`;
+    if (assignedCount > 0) {
+      deleteWarning = `${assignedCount} ${
+        assignedCount === 1 ? 'doctor is' : 'doctors are'
+      } currently assigned to this specialization.`;
+    }
   }
 
   return (
@@ -317,6 +417,8 @@ const DepartmentManagement = () => {
           key={editingDepartment ? editingDepartment.id : 'new'}
           departments={departments}
           editingDepartment={editingDepartment}
+          saveError={saveError}
+          isSaving={isSaving}
           onSaveDepartment={handleSaveDepartment}
           onCancel={handleCloseForm}
         />
@@ -415,9 +517,22 @@ const DepartmentManagement = () => {
                         <button
                           type='button'
                           className='btn-view'
-                          onClick={() => setSelectedDepartmentId(department.id)}
+                          onClick={() => {
+                            setSaveError('');
+                            setSelectedDepartmentId(department.id);
+                          }}
                         >
                           View Details
+                        </button>
+                        <button
+                          type='button'
+                          className='btn-view'
+                          onClick={() => {
+                            setSaveError('');
+                            setManagingDepartmentId(department.id);
+                          }}
+                        >
+                          Specializations
                         </button>
                         <button
                           type='button'
@@ -446,11 +561,27 @@ const DepartmentManagement = () => {
           <DepartmentDetails
             key={selectedDepartment ? selectedDepartment.id : 'none'}
             department={selectedDepartment}
+            getMatchingDoctors={getMatchingDoctors}
+            onClose={() => setSelectedDepartmentId(null)}
+          />
+
+          <ManageSpecializationsModal
+            key={managedDepartment ? `manage-${managedDepartment.id}` : 'manage-none'}
+            department={managedDepartment}
             doctors={doctors}
+            getMatchingDoctors={getMatchingDoctors}
+            saveError={deleteTarget ? '' : saveError}
+            isSaving={isSaving}
             onAddSpecialization={handleAddSpecialization}
             onUpdateSpecialization={handleUpdateSpecialization}
+            onAssignDoctor={handleAssignDoctor}
             onRequestDeleteSpecialization={handleRequestDeleteSpecialization}
-            onClose={() => setSelectedDepartmentId(null)}
+            onClose={() => {
+              if (!isSaving) {
+                setManagingDepartmentId(null);
+                setSaveError('');
+              }
+            }}
           />
 
           {deleteTarget && (
@@ -458,8 +589,15 @@ const DepartmentManagement = () => {
               title={deleteTitle}
               message={deleteMessage}
               warning={deleteWarning}
+              error={saveError}
+              isDeleting={isSaving}
               onConfirm={handleConfirmDelete}
-              onCancel={() => setDeleteTarget(null)}
+              onCancel={() => {
+                if (!isSaving) {
+                  setDeleteTarget(null);
+                  setSaveError('');
+                }
+              }}
             />
           )}
         </>

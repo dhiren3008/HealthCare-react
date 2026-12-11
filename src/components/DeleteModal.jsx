@@ -1,6 +1,6 @@
 const DeleteModal = (props) => {
   const handleOverlayClick = (e) => {
-    if (e.target === e.currentTarget) {
+    if (e.target === e.currentTarget && !props.isDeleting) {
       props.onCancel();
     }
   };
@@ -25,17 +25,27 @@ const DeleteModal = (props) => {
 
         {props.warning && <p className='delete-warning'>{props.warning}</p>}
 
+        {props.error && (
+          <p className='form-error' role='alert'>
+            {props.error}
+          </p>
+        )}
+
         <div className='form-actions'>
           <button
             type='button'
             className='btn-danger'
+            disabled={props.isDeleting}
             onClick={props.onConfirm}
           >
-            {props.confirmLabel || 'Delete'}
+            {props.isDeleting
+              ? 'Deleting...'
+              : props.confirmLabel || 'Delete'}
           </button>
           <button
             type='button'
             className='btn-secondary'
+            disabled={props.isDeleting}
             onClick={props.onCancel}
           >
             Cancel

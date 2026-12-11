@@ -243,7 +243,7 @@
     {
       "id": "D003",
       "name": "Dr. Vikram Nair",
-      "specialization": "Orthopedics",
+      "specialization": "General Medicine",
       "qualification": "MBBS, MS (Orthopedics)",
       "experience": 12,
       "availability": "Busy",
@@ -283,7 +283,7 @@
     {
       "id": "D005",
       "name": "Dr. Farhan Siddiqui",
-      "specialization": "Neurology",
+      "specialization": "General Medicine",
       "qualification": "MBBS, MD, DM (Neurology)",
       "experience": 18,
       "availability": "On Leave",
@@ -303,7 +303,7 @@
     {
       "id": "D006",
       "name": "Dr. Meenakshi Iyer",
-      "specialization": "General Medicine",
+      "specialization": "Meds",
       "qualification": "MBBS, MD (Internal Medicine)",
       "experience": 7,
       "availability": "Available",
@@ -388,16 +388,8 @@
       "description": "Primary care, routine checkups, and chronic illness management.",
       "specializations": [
         {
-          "id": "S001",
-          "name": "General Medicine"
-        },
-        {
-          "id": "S002",
-          "name": "Preventive Health"
-        },
-        {
           "id": "S017",
-          "name": "axv"
+          "name": "Meds"
         }
       ]
     },
@@ -414,10 +406,6 @@
         {
           "id": "S004",
           "name": "Interventional Cardiology"
-        },
-        {
-          "id": "S018",
-          "name": "ABC"
         }
       ]
     },
