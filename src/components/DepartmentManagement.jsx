@@ -406,12 +406,6 @@ const DepartmentManagement = () => {
         </button>
       </div>
 
-      {saveError && (
-        <p className='form-error' role='alert'>
-          {saveError}
-        </p>
-      )}
-
       {showForm && (
         <DepartmentForm
           key={editingDepartment ? editingDepartment.id : 'new'}

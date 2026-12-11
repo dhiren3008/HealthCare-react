@@ -38,9 +38,7 @@ const DeleteModal = (props) => {
             disabled={props.isDeleting}
             onClick={props.onConfirm}
           >
-            {props.isDeleting
-              ? 'Deleting...'
-              : props.confirmLabel || 'Delete'}
+            {props.isDeleting ? 'Deleting...' : 'Delete'}
           </button>
           <button
             type='button'
