@@ -13,8 +13,25 @@ const getNextDepartmentId = (list) => {
   return 'DEP' + String(maxNum + 1).padStart(3, '0');
 };
 
+const getNextSpecializationId = (departments) => {
+  let maxNum = 0;
+
+  departments.forEach((dept) => {
+    const specs = dept.specializations || [];
+    specs.forEach((spec) => {
+      const num = parseInt(String(spec.id).replace(/^S/i, ''), 10);
+      if (!Number.isNaN(num) && num > maxNum) {
+        maxNum = num;
+      }
+    });
+  });
+
+  return 'S' + String(maxNum + 1).padStart(3, '0');
+};
+
 const DepartmentManagement = () => {
   const [departments, setDepartments] = useState([]);
+  const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saveError, setSaveError] = useState('');
@@ -57,6 +74,27 @@ const DepartmentManagement = () => {
       controller.abort();
     };
   }, [refreshKey]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadDoctors = async () => {
+      try {
+        const response = await apiClient.get('/doctors', {
+          signal: controller.signal,
+        });
+        setDoctors(Array.isArray(response.data) ? response.data : []);
+      } catch {
+        // Keep doctors empty if fetch fails so departments still work
+      }
+    };
+
+    loadDoctors();
+
+    return () => {
+      controller.abort();
+    };
+  }, []);
 
   const query = searchName.trim().toLowerCase();
 
@@ -117,6 +155,67 @@ const DepartmentManagement = () => {
     } catch (err) {
       setSaveError(getErrorMessage(err, 'Failed to save department.'));
     }
+  };
+
+  // Shared helper so Add, Edit, and Delete specialization all save the same way
+  const saveDepartmentSpecializations = async (
+    departmentId,
+    nextSpecializations
+  ) => {
+    try {
+      const response = await apiClient.patch(`/departments/${departmentId}`, {
+        specializations: nextSpecializations,
+      });
+      const updatedDepartment = response.data;
+      setDepartments((prev) =>
+        prev.map((dept) =>
+          dept.id === departmentId ? updatedDepartment : dept
+        )
+      );
+      setSaveError('');
+      return true;
+    } catch (err) {
+      setSaveError(getErrorMessage(err, 'Failed to update specializations.'));
+      return false;
+    }
+  };
+
+  const handleAddSpecialization = (departmentId, specName) => {
+    const targetDept = departments.find((dept) => dept.id === departmentId);
+    if (!targetDept) {
+      return Promise.resolve(false);
+    }
+
+    const newSpec = {
+      id: getNextSpecializationId(departments),
+      name: specName,
+    };
+    const nextSpecializations = [...(targetDept.specializations || []), newSpec];
+    return saveDepartmentSpecializations(departmentId, nextSpecializations);
+  };
+
+  const handleUpdateSpecialization = (departmentId, specId, specName) => {
+    const targetDept = departments.find((dept) => dept.id === departmentId);
+    if (!targetDept) {
+      return Promise.resolve(false);
+    }
+
+    const nextSpecializations = (targetDept.specializations || []).map((spec) =>
+      spec.id === specId ? { ...spec, name: specName } : spec
+    );
+    return saveDepartmentSpecializations(departmentId, nextSpecializations);
+  };
+
+  const handleDeleteSpecialization = (departmentId, specId) => {
+    const targetDept = departments.find((dept) => dept.id === departmentId);
+    if (!targetDept) {
+      return Promise.resolve(false);
+    }
+
+    const nextSpecializations = (targetDept.specializations || []).filter(
+      (spec) => spec.id !== specId
+    );
+    return saveDepartmentSpecializations(departmentId, nextSpecializations);
   };
 
   return (
@@ -265,7 +364,12 @@ const DepartmentManagement = () => {
           )}
 
           <DepartmentDetails
+            key={selectedDepartment ? selectedDepartment.id : 'none'}
             department={selectedDepartment}
+            doctors={doctors}
+            onAddSpecialization={handleAddSpecialization}
+            onUpdateSpecialization={handleUpdateSpecialization}
+            onDeleteSpecialization={handleDeleteSpecialization}
             onClose={() => setSelectedDepartmentId(null)}
           />
         </>
