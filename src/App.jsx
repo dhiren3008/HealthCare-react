@@ -11,6 +11,7 @@ import DeleteModal from './components/DeleteModal';
 import RegistrationForm from './components/RegistrationForm';
 import RegisteredData from './components/RegisteredData';
 import DoctorDirectory from './components/DoctorDirectory';
+import DepartmentManagement from './components/DepartmentManagement';
 import LoadingState from './components/LoadingState';
 import apiClient, { getErrorMessage } from './api/client';
 
@@ -262,6 +263,9 @@ const App = () => {
   } else if (activeTab === 'Doctors') {
     headerTitle = 'Doctor Directory';
     headerSubtitle = 'Browse doctors, specializations, experience, and availability';
+  } else if (activeTab === 'Departments') {
+    headerTitle = 'Departments & Specializations';
+    headerSubtitle = 'Manage hospital departments and their specializations';
   }
 
   return (
@@ -448,6 +452,8 @@ const App = () => {
           {activeTab === 'Doctors' && (
             <DoctorDirectory onDoctorsLoaded={handleDoctorsLoaded} />
           )}
+
+          {activeTab === 'Departments' && <DepartmentManagement />}
         </div>
       </div>
     </div>
