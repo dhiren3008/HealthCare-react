@@ -212,7 +212,11 @@
       "phone": "9820112233",
       "department": "Heart & Vascular Care - Room 204",
       "timings": "Mon - Fri, 09:30 AM - 02:30 PM",
-      "languages": ["English", "Hindi", "Gujarati"],
+      "languages": [
+        "English",
+        "Hindi",
+        "Gujarati"
+      ],
       "rating": 4.9,
       "bio": "Senior interventional cardiologist specializing in preventive heart care, echocardiography, and complex coronary procedures."
     },
@@ -228,7 +232,11 @@
       "phone": "9811445566",
       "department": "Skin & Laser Clinic - Room 108",
       "timings": "Mon - Sat, 10:00 AM - 04:00 PM",
-      "languages": ["English", "Hindi", "Punjabi"],
+      "languages": [
+        "English",
+        "Hindi",
+        "Punjabi"
+      ],
       "rating": 4.7,
       "bio": "Clinical and aesthetic dermatologist experienced in chronic skin allergies, pediatric dermatology, and laser treatments."
     },
@@ -244,7 +252,11 @@
       "phone": "9845667788",
       "department": "Bone & Joint Center - Room 302",
       "timings": "Mon - Fri, 11:00 AM - 05:00 PM",
-      "languages": ["English", "Malayalam", "Hindi"],
+      "languages": [
+        "English",
+        "Malayalam",
+        "Hindi"
+      ],
       "rating": 4.8,
       "bio": "Orthopedic surgeon focusing on sports injuries, arthroscopic knee and shoulder repair, and joint replacement rehabilitation."
     },
@@ -260,7 +272,11 @@
       "phone": "9881223344",
       "department": "Child & Neonatal Care - Room 102",
       "timings": "Tue - Sun, 09:00 AM - 01:30 PM",
-      "languages": ["English", "Marathi", "Hindi"],
+      "languages": [
+        "English",
+        "Marathi",
+        "Hindi"
+      ],
       "rating": 4.9,
       "bio": "Pediatrician dedicated to newborn care, childhood immunizations, nutrition counseling, and developmental monitoring."
     },
@@ -276,7 +292,11 @@
       "phone": "9900223344",
       "department": "Neuroscience Wing - Room 401",
       "timings": "Mon - Thu, 10:30 AM - 03:30 PM",
-      "languages": ["English", "Hindi", "Urdu"],
+      "languages": [
+        "English",
+        "Hindi",
+        "Urdu"
+      ],
       "rating": 4.8,
       "bio": "Consultant neurologist treating migraine disorders, epilepsy, stroke recovery, and neuromuscular conditions."
     },
@@ -292,7 +312,11 @@
       "phone": "9765112233",
       "department": "Outpatient General Wing - Room 105",
       "timings": "Mon - Sat, 08:30 AM - 01:30 PM",
-      "languages": ["English", "Tamil", "Hindi"],
+      "languages": [
+        "English",
+        "Tamil",
+        "Hindi"
+      ],
       "rating": 4.6,
       "bio": "Internal medicine specialist managing diabetes, hypertension, thyroid disorders, and preventive adult health checkups."
     },
@@ -308,7 +332,10 @@
       "phone": "9810998877",
       "department": "Heart & Vascular Care - Room 206",
       "timings": "Mon - Sat, 01:00 PM - 06:00 PM",
-      "languages": ["English", "Hindi"],
+      "languages": [
+        "English",
+        "Hindi"
+      ],
       "rating": 4.5,
       "bio": "Non-invasive cardiologist specializing in cardiac stress testing, arrhythmia management, and lipid control."
     },
@@ -324,7 +351,11 @@
       "phone": "9830445566",
       "department": "Child & Neonatal Care - Room 104",
       "timings": "Mon - Fri, 10:00 AM - 03:00 PM",
-      "languages": ["English", "Bengali", "Hindi"],
+      "languages": [
+        "English",
+        "Bengali",
+        "Hindi"
+      ],
       "rating": 4.8,
       "bio": "Pediatric asthma and allergy specialist with over a decade of experience in acute pediatric care."
     },
@@ -340,7 +371,11 @@
       "phone": "9730556677",
       "department": "Bone & Joint Center - Room 305",
       "timings": "Wed - Sun, 09:30 AM - 02:30 PM",
-      "languages": ["English", "Marathi", "Hindi"],
+      "languages": [
+        "English",
+        "Marathi",
+        "Hindi"
+      ],
       "rating": 4.4,
       "bio": "Orthopedic consultant focused on fracture management, spine posture care, and physiotherapy coordination."
     }
@@ -352,8 +387,14 @@
       "status": "Active",
       "description": "Primary care, routine checkups, and chronic illness management.",
       "specializations": [
-        { "id": "S001", "name": "General Medicine" },
-        { "id": "S002", "name": "Preventive Health" }
+        {
+          "id": "S001",
+          "name": "General Medicine"
+        },
+        {
+          "id": "S002",
+          "name": "Preventive Health"
+        }
       ]
     },
     {
@@ -362,8 +403,14 @@
       "status": "Active",
       "description": "Heart and blood vessel diagnostics, care, and recovery.",
       "specializations": [
-        { "id": "S003", "name": "Cardiology" },
-        { "id": "S004", "name": "Interventional Cardiology" }
+        {
+          "id": "S003",
+          "name": "Cardiology"
+        },
+        {
+          "id": "S004",
+          "name": "Interventional Cardiology"
+        }
       ]
     },
     {
@@ -372,8 +419,14 @@
       "status": "Active",
       "description": "Skin, hair, nail treatments, and allergy care.",
       "specializations": [
-        { "id": "S005", "name": "Dermatology" },
-        { "id": "S006", "name": "Cosmetic Dermatology" }
+        {
+          "id": "S005",
+          "name": "Dermatology"
+        },
+        {
+          "id": "S006",
+          "name": "Cosmetic Dermatology"
+        }
       ]
     },
     {
@@ -382,8 +435,14 @@
       "status": "Active",
       "description": "Brain, spine, and nervous system care.",
       "specializations": [
-        { "id": "S007", "name": "Neurology" },
-        { "id": "S008", "name": "Stroke Care" }
+        {
+          "id": "S007",
+          "name": "Neurology"
+        },
+        {
+          "id": "S008",
+          "name": "Stroke Care"
+        }
       ]
     },
     {
@@ -392,8 +451,14 @@
       "status": "Active",
       "description": "Bone, joint, muscle, and sports injury treatment.",
       "specializations": [
-        { "id": "S009", "name": "Orthopedics" },
-        { "id": "S010", "name": "Joint Replacement" }
+        {
+          "id": "S009",
+          "name": "Orthopedics"
+        },
+        {
+          "id": "S010",
+          "name": "Joint Replacement"
+        }
       ]
     },
     {
@@ -402,8 +467,14 @@
       "status": "Active",
       "description": "Medical care for infants, children, and adolescents.",
       "specializations": [
-        { "id": "S011", "name": "Pediatrics" },
-        { "id": "S012", "name": "Neonatal Care" }
+        {
+          "id": "S011",
+          "name": "Pediatrics"
+        },
+        {
+          "id": "S012",
+          "name": "Neonatal Care"
+        }
       ]
     },
     {
@@ -412,8 +483,14 @@
       "status": "Active",
       "description": "Women's reproductive health and maternity support.",
       "specializations": [
-        { "id": "S013", "name": "Gynecology" },
-        { "id": "S014", "name": "Maternal Care" }
+        {
+          "id": "S013",
+          "name": "Gynecology"
+        },
+        {
+          "id": "S014",
+          "name": "Maternal Care"
+        }
       ]
     },
     {
@@ -422,9 +499,23 @@
       "status": "Inactive",
       "description": "Hormone, thyroid, and diabetes care.",
       "specializations": [
-        { "id": "S015", "name": "Endocrinology" },
-        { "id": "S016", "name": "Diabetes Care" }
+        {
+          "id": "S015",
+          "name": "Endocrinology"
+        },
+        {
+          "id": "S016",
+          "name": "Diabetes Care"
+        }
       ]
+    },
+    {
+      "id": "YQH8pZPXP6w",
+      "name": "Dhiren",
+      "status": "Inactive",
+      "description": "sdfsdfsdfsdf",
+      "specializations": []
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
