@@ -994,3 +994,61 @@ body {
   padding-top: 12px;
   border-top: 1px solid #e2e8f0;
 }
+
+.spec-item .action-buttons {
+  flex-shrink: 0;
+}
+
+.spec-form .action-buttons {
+  margin-top: 10px;
+}
+
+.department-grid {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+.department-card-footer {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.department-actions {
+  margin-left: auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-view {
+  padding: 6px 12px;
+  background-color: #f1f5f9;
+  color: #131b46;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-view:hover {
+  background-color: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+.department-actions .btn-edit,
+.department-actions .btn-delete {
+  white-space: nowrap;
+}
+
+.delete-warning {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  color: #b91c1c !important;
+  font-size: 13px !important;
+  font-weight: 500;
+}

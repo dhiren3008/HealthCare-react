@@ -5,21 +5,33 @@ const DeleteModal = (props) => {
     }
   };
 
+  const title = props.title || 'Delete Patient';
+
   return (
     <div className='modal-overlay' onClick={handleOverlayClick}>
       <div className='delete-modal'>
-        <h3>Delete Patient</h3>
-        <p>
-          Are you sure you want to delete <strong>{props.patient.name}</strong>{' '}
-          (ID: {props.patient.id})?
-        </p>
+        <h3>{title}</h3>
+
+        {props.message ? (
+          <p>{props.message}</p>
+        ) : (
+          props.patient && (
+            <p>
+              Are you sure you want to delete{' '}
+              <strong>{props.patient.name}</strong> (ID: {props.patient.id})?
+            </p>
+          )
+        )}
+
+        {props.warning && <p className='delete-warning'>{props.warning}</p>}
+
         <div className='form-actions'>
           <button
             type='button'
             className='btn-danger'
             onClick={props.onConfirm}
           >
-            Delete
+            {props.confirmLabel || 'Delete'}
           </button>
           <button
             type='button'

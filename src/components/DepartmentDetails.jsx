@@ -135,9 +135,15 @@ const DepartmentDetails = (props) => {
                       <button
                         type='button'
                         className='btn-delete'
-                        onClick={() =>
-                          props.onDeleteSpecialization(department.id, spec.id)
-                        }
+                        onClick={() => {
+                          if (editingSpec && editingSpec.id === spec.id) {
+                            handleCancelSpecEdit();
+                          }
+                          props.onRequestDeleteSpecialization(
+                            department.id,
+                            spec
+                          );
+                        }}
                       >
                         Delete
                       </button>

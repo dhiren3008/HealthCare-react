@@ -4,6 +4,7 @@ import apiClient, { getErrorMessage } from '../api/client';
 import LoadingState from './LoadingState';
 import DepartmentDetails from './DepartmentDetails';
 import DepartmentForm from './DepartmentForm';
+import DeleteModal from './DeleteModal';
 
 const getNextDepartmentId = (list) => {
   const maxNum = list.reduce((max, dept) => {
@@ -42,6 +43,7 @@ const DepartmentManagement = () => {
   const [selectedDepartmentId, setSelectedDepartmentId] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -218,6 +220,75 @@ const DepartmentManagement = () => {
     return saveDepartmentSpecializations(departmentId, nextSpecializations);
   };
 
+  const handleRequestDeleteDepartment = (department) => {
+    setSaveError('');
+    setDeleteTarget({ type: 'department', department });
+  };
+
+  const handleRequestDeleteSpecialization = (departmentId, specialization) => {
+    const targetDept = departments.find((dept) => dept.id === departmentId);
+    if (!targetDept) {
+      return;
+    }
+    setSaveError('');
+    setDeleteTarget({
+      type: 'specialization',
+      department: targetDept,
+      specialization,
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) {
+      return;
+    }
+
+    if (deleteTarget.type === 'department') {
+      const dept = deleteTarget.department;
+      try {
+        await apiClient.delete(`/departments/${dept.id}`);
+        setDepartments((prev) => prev.filter((item) => item.id !== dept.id));
+        if (selectedDepartmentId === dept.id) {
+          setSelectedDepartmentId(null);
+        }
+        if (editingDepartment && editingDepartment.id === dept.id) {
+          handleCloseForm();
+        }
+        setSaveError('');
+      } catch (err) {
+        setSaveError(getErrorMessage(err, 'Failed to delete department.'));
+      } finally {
+        setDeleteTarget(null);
+      }
+      return;
+    }
+
+    if (deleteTarget.type === 'specialization') {
+      const { department, specialization } = deleteTarget;
+      await handleDeleteSpecialization(department.id, specialization.id);
+      setDeleteTarget(null);
+    }
+  };
+
+  let deleteTitle = '';
+  let deleteMessage = '';
+  let deleteWarning = '';
+
+  if (deleteTarget && deleteTarget.type === 'department') {
+    const dept = deleteTarget.department;
+    const specCount = (dept.specializations || []).length;
+    deleteTitle = 'Delete Department';
+    deleteMessage = `Are you sure you want to delete "${dept.name}" (${dept.id})?`;
+    if (specCount > 0) {
+      deleteWarning = `This will also delete ${specCount} ${
+        specCount === 1 ? 'specialization' : 'specializations'
+      } inside this department.`;
+    }
+  } else if (deleteTarget && deleteTarget.type === 'specialization') {
+    deleteTitle = 'Delete Specialization';
+    deleteMessage = `Are you sure you want to delete "${deleteTarget.specialization.name}" from ${deleteTarget.department.name}?`;
+  }
+
   return (
     <div className='panel'>
       <div className='panel-header'>
@@ -308,7 +379,7 @@ const DepartmentManagement = () => {
               </button>
             </div>
           ) : (
-            <div className='doctor-grid'>
+            <div className='doctor-grid department-grid'>
               {filteredDepartments.map((department) => {
                 const isActive = department.status === 'Active';
                 const specCount = (department.specializations || []).length;
@@ -338,22 +409,31 @@ const DepartmentManagement = () => {
                       {department.description || 'No description added yet.'}
                     </p>
 
-                    <div className='doctor-card-footer'>
+                    <div className='doctor-card-footer department-card-footer'>
                       <span className='meta-label'>{department.id}</span>
-                      <div className='table-actions'>
+                      <div className='action-buttons department-actions'>
                         <button
                           type='button'
-                          className='btn-secondary'
+                          className='btn-view'
                           onClick={() => setSelectedDepartmentId(department.id)}
                         >
                           View Details
                         </button>
                         <button
                           type='button'
-                          className='btn-secondary'
+                          className='btn-edit'
                           onClick={() => handleEditClick(department)}
                         >
                           Edit
+                        </button>
+                        <button
+                          type='button'
+                          className='btn-delete'
+                          onClick={() =>
+                            handleRequestDeleteDepartment(department)
+                          }
+                        >
+                          Delete
                         </button>
                       </div>
                     </div>
@@ -369,9 +449,19 @@ const DepartmentManagement = () => {
             doctors={doctors}
             onAddSpecialization={handleAddSpecialization}
             onUpdateSpecialization={handleUpdateSpecialization}
-            onDeleteSpecialization={handleDeleteSpecialization}
+            onRequestDeleteSpecialization={handleRequestDeleteSpecialization}
             onClose={() => setSelectedDepartmentId(null)}
           />
+
+          {deleteTarget && (
+            <DeleteModal
+              title={deleteTitle}
+              message={deleteMessage}
+              warning={deleteWarning}
+              onConfirm={handleConfirmDelete}
+              onCancel={() => setDeleteTarget(null)}
+            />
+          )}
         </>
       )}
     </div>

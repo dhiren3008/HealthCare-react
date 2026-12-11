@@ -394,6 +394,10 @@
         {
           "id": "S002",
           "name": "Preventive Health"
+        },
+        {
+          "id": "S017",
+          "name": "axv"
         }
       ]
     },
@@ -410,6 +414,10 @@
         {
           "id": "S004",
           "name": "Interventional Cardiology"
+        },
+        {
+          "id": "S018",
+          "name": "ABC"
         }
       ]
     },
@@ -508,13 +516,6 @@
           "name": "Diabetes Care"
         }
       ]
-    },
-    {
-      "id": "YQH8pZPXP6w",
-      "name": "Dhiren",
-      "status": "Inactive",
-      "description": "sdfsdfsdfsdf",
-      "specializations": []
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
