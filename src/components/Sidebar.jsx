@@ -36,6 +36,12 @@ const Sidebar = (props) => {
         >
           Doctors
         </li>
+        <li
+          className={props.activeTab === 'Departments' ? 'active' : ''}
+          onClick={() => props.setActiveTab('Departments')}
+        >
+          Departments
+        </li>
         <li>Appointments</li>
       </ul>
     </div>
