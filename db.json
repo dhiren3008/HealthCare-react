@@ -344,5 +344,87 @@
       "rating": 4.4,
       "bio": "Orthopedic consultant focused on fracture management, spine posture care, and physiotherapy coordination."
     }
+  ],
+  "departments": [
+    {
+      "id": "DEP001",
+      "name": "General Medicine",
+      "status": "Active",
+      "description": "Primary care, routine checkups, and chronic illness management.",
+      "specializations": [
+        { "id": "S001", "name": "General Medicine" },
+        { "id": "S002", "name": "Preventive Health" }
+      ]
+    },
+    {
+      "id": "DEP002",
+      "name": "Cardiology",
+      "status": "Active",
+      "description": "Heart and blood vessel diagnostics, care, and recovery.",
+      "specializations": [
+        { "id": "S003", "name": "Cardiology" },
+        { "id": "S004", "name": "Interventional Cardiology" }
+      ]
+    },
+    {
+      "id": "DEP003",
+      "name": "Dermatology",
+      "status": "Active",
+      "description": "Skin, hair, nail treatments, and allergy care.",
+      "specializations": [
+        { "id": "S005", "name": "Dermatology" },
+        { "id": "S006", "name": "Cosmetic Dermatology" }
+      ]
+    },
+    {
+      "id": "DEP004",
+      "name": "Neurology",
+      "status": "Active",
+      "description": "Brain, spine, and nervous system care.",
+      "specializations": [
+        { "id": "S007", "name": "Neurology" },
+        { "id": "S008", "name": "Stroke Care" }
+      ]
+    },
+    {
+      "id": "DEP005",
+      "name": "Orthopedics",
+      "status": "Active",
+      "description": "Bone, joint, muscle, and sports injury treatment.",
+      "specializations": [
+        { "id": "S009", "name": "Orthopedics" },
+        { "id": "S010", "name": "Joint Replacement" }
+      ]
+    },
+    {
+      "id": "DEP006",
+      "name": "Pediatrics",
+      "status": "Active",
+      "description": "Medical care for infants, children, and adolescents.",
+      "specializations": [
+        { "id": "S011", "name": "Pediatrics" },
+        { "id": "S012", "name": "Neonatal Care" }
+      ]
+    },
+    {
+      "id": "DEP007",
+      "name": "Gynecology",
+      "status": "Active",
+      "description": "Women's reproductive health and maternity support.",
+      "specializations": [
+        { "id": "S013", "name": "Gynecology" },
+        { "id": "S014", "name": "Maternal Care" }
+      ]
+    },
+    {
+      "id": "DEP008",
+      "name": "Endocrinology",
+      "status": "Inactive",
+      "description": "Hormone, thyroid, and diabetes care.",
+      "specializations": [
+        { "id": "S015", "name": "Endocrinology" },
+        { "id": "S016", "name": "Diabetes Care" }
+      ]
+    }
   ]
 }
