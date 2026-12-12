@@ -30,10 +30,7 @@ const RecentPatients = (props) => {
         <ul>
           {recent.map((patient) => (
             <li key={patient.id}>
-              <Link to={`/patients/${patient.id}`} className='patient-link'>
-                {patient.name}
-              </Link>{' '}
-              - Age {patient.age}
+              {patient.name} - Age {patient.age}
             </li>
           ))}
         </ul>

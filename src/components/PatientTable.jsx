@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 const PatientTable = (props) => {
   const navigate = useNavigate();
@@ -31,14 +31,7 @@ const PatientTable = (props) => {
             return (
               <tr key={patient.id}>
                 <td>{patient.id}</td>
-                <td>
-                  <Link
-                    to={'/patients/' + patient.id}
-                    className='patient-link'
-                  >
-                    {patient.name}
-                  </Link>
-                </td>
+                <td>{patient.name}</td>
                 <td>{patient.age}</td>
                 <td>{patient.gender}</td>
                 <td>{patient.contact}</td>
