@@ -3,29 +3,49 @@
     {
       "id": "P001",
       "name": "Aarav Sharma",
+      "dob": "1992-05-14",
       "age": 34,
       "gender": "Male",
       "contact": "9876543210",
       "registrationDate": "2026-11-02",
-      "status": "Active"
+      "status": "Active",
+      "email": "aarav.sharma@example.com",
+      "address": "12 MG Road, Bengaluru",
+      "bloodGroup": "O+",
+      "conditions": "Mild Hypertension",
+      "allergies": "Penicillin",
+      "medications": "Amlodipine 5mg once daily",
+      "history": "Appendectomy in 2019; no family history of heart disease"
     },
     {
       "id": "P002",
       "name": "Priya Patel",
+      "dob": "1998-08-22",
       "age": 28,
       "gender": "Female",
       "contact": "9876501234",
       "registrationDate": "2026-11-05",
-      "status": "Discharged"
+      "status": "Discharged",
+      "email": "priya.patel@example.com",
+      "address": "45 Navrangpura, Ahmedabad",
+      "bloodGroup": "A+",
+      "conditions": "Seasonal Asthma",
+      "allergies": "Dust, Peanuts",
+      "medications": "Salbutamol inhaler as needed",
+      "history": "Childhood asthma; hospitalized once in 2022"
     },
     {
       "id": "P003",
       "name": "Rohan Verma",
+      "dob": "1981-02-10",
       "age": 45,
       "gender": "Male",
       "contact": "9823456789",
       "registrationDate": "2026-11-08",
-      "status": "Admitted"
+      "status": "Admitted",
+      "email": "rohan.verma@example.com",
+      "address": "88 Civil Lines, Jaipur",
+      "bloodGroup": "B+"
     },
     {
       "id": "P004",
