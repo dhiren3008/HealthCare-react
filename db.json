@@ -592,6 +592,17 @@
       "status": "Completed",
       "reason": "ECG and cardiac screening",
       "notes": "Report reviewed"
+    },
+    {
+      "patientId": "P001",
+      "doctorId": "D001",
+      "date": "2026-12-15",
+      "time": "03:00 PM",
+      "type": "Checkup",
+      "status": "Scheduled",
+      "reason": "blood test",
+      "notes": "",
+      "id": "1Zp761LTXQI"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

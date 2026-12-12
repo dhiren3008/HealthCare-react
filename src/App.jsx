@@ -14,6 +14,7 @@ import RegistrationForm from './components/RegistrationForm';
 import RegisteredData from './components/RegisteredData';
 import DoctorDirectory from './components/DoctorDirectory';
 import DepartmentManagement from './components/DepartmentManagement';
+import AppointmentManagement from './components/AppointmentManagement';
 import LoadingState from './components/LoadingState';
 import apiClient, { getErrorMessage } from './api/client';
 
@@ -25,6 +26,34 @@ const getNextPatientId = (list) => {
     return Number.isNaN(num) ? max : Math.max(max, num);
   }, 0);
   return 'P' + String(maxNum + 1).padStart(3, '0');
+};
+
+const getNextAppointmentId = (list) => {
+  const maxNum = list.reduce((max, appointment) => {
+    const num = parseInt(String(appointment.id).replace(/^A/i, ''), 10);
+    return Number.isNaN(num) ? max : Math.max(max, num);
+  }, 0);
+  return 'A' + String(maxNum + 1).padStart(3, '0');
+};
+
+const toMinutes = (timeStr) => {
+  const match = String(timeStr || '').match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!match) {
+    return 0;
+  }
+
+  let hours = parseInt(match[1], 10);
+  const minutes = parseInt(match[2], 10);
+  const period = match[3].toUpperCase();
+
+  if (period === 'PM' && hours !== 12) {
+    hours += 12;
+  }
+  if (period === 'AM' && hours === 12) {
+    hours = 0;
+  }
+
+  return hours * 60 + minutes;
 };
 
 const App = () => {
@@ -245,6 +274,59 @@ const App = () => {
     }
   };
 
+  const handleSaveAppointment = async (appointmentData) => {
+    try {
+      const newAppointment = {
+        id: getNextAppointmentId(appointments),
+        ...appointmentData,
+      };
+      const response = await apiClient.post('/appointments', newAppointment);
+      setAppointments((prev) => [response.data, ...prev]);
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: getErrorMessage(err, 'Failed to book appointment.'),
+      };
+    }
+  };
+
+  const handleUpdateAppointment = async (appointmentId, updatedFields) => {
+    try {
+      const response = await apiClient.patch(
+        `/appointments/${appointmentId}`,
+        updatedFields
+      );
+      const updatedRecord = response.data;
+      setAppointments((prev) =>
+        prev.map((appointment) =>
+          appointment.id === appointmentId ? updatedRecord : appointment
+        )
+      );
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: getErrorMessage(err, 'Failed to update appointment.'),
+      };
+    }
+  };
+
+  const handleDeleteAppointment = async (appointmentId) => {
+    try {
+      await apiClient.delete(`/appointments/${appointmentId}`);
+      setAppointments((prev) =>
+        prev.filter((appointment) => appointment.id !== appointmentId)
+      );
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: getErrorMessage(err, 'Failed to delete appointment.'),
+      };
+    }
+  };
+
   const handleSaveRegistration = (regData) => {
     if (editingRegistration) {
       const updatedList = registeredPatients.map((record) => {
@@ -279,6 +361,38 @@ const App = () => {
   const handleCancelEditRegistration = () => {
     setEditingRegistration(null);
   };
+
+  const today = new Date().toLocaleDateString('en-CA');
+  const enrichedAppointments = appointments
+    .map((appt) => {
+      const patient = patients.find((p) => p.id === appt.patientId);
+      const doctor = doctors.find((d) => d.id === appt.doctorId);
+
+      return {
+        ...appt,
+        patientName: patient ? patient.name : 'Unknown Patient',
+        doctorName: doctor ? doctor.name : 'Unknown Doctor',
+        doctorSpecialization: doctor ? doctor.specialization : '',
+      };
+    })
+    .sort((a, b) => {
+      const dateCompare = String(a.date || '').localeCompare(
+        String(b.date || '')
+      );
+      return dateCompare !== 0
+        ? dateCompare
+        : toMinutes(a.time) - toMinutes(b.time);
+    });
+
+  const todaysAppointmentsCount = appointments.filter(
+    (appt) => appt.date === today && appt.status !== 'Cancelled'
+  ).length;
+  const completedAppointmentsCount = appointments.filter(
+    (appt) => appt.status === 'Completed'
+  ).length;
+  const pendingAppointmentsCount = appointments.filter(
+    (appt) => appt.status === 'Scheduled'
+  ).length;
 
   let headerTitle = 'Healthcare Dashboard';
   let headerSubtitle = 'Overview of patients, doctors, and appointments';
@@ -317,13 +431,25 @@ const App = () => {
                   <div className='stats'>
                     <StatCard title='Total Patients' value={patients.length} />
                     <StatCard title='Total Doctors' value={doctors.length} />
-                    <StatCard title="Today's Appointments" value={14} />
-                    <StatCard title='Completed Consultations' value={9} />
-                    <StatCard title='Pending Appointments' value={5} />
+                    <StatCard
+                      title="Today's Appointments"
+                      value={todaysAppointmentsCount}
+                    />
+                    <StatCard
+                      title='Completed Consultations'
+                      value={completedAppointmentsCount}
+                    />
+                    <StatCard
+                      title='Pending Appointments'
+                      value={pendingAppointmentsCount}
+                    />
                   </div>
                   <div className='lists'>
                     <RecentPatients />
-                    <UpcomingAppointments />
+                    <UpcomingAppointments
+                      appointments={enrichedAppointments}
+                      loading={appointmentsLoading}
+                    />
                   </div>
                 </>
               }
@@ -513,45 +639,17 @@ const App = () => {
             <Route
               path='/appointments'
               element={
-                <div className='panel'>
-                  <div className='panel-header'>
-                    <h2>
-                      Appointments (
-                      {appointmentsLoading ? '...' : appointments.length})
-                    </h2>
-                  </div>
-
-                  {appointmentsLoading && (
-                    <LoadingState message='Loading appointments...' />
-                  )}
-
-                  {!appointmentsLoading && appointmentsError && (
-                    <div className='error-state' role='alert'>
-                      <p className='error-state-title'>
-                        Unable to sync appointments
-                      </p>
-                      <p className='error-state-message'>
-                        {appointmentsError}
-                      </p>
-                      <button
-                        type='button'
-                        className='btn-primary'
-                        onClick={() =>
-                          setAppointmentsRefreshKey((k) => k + 1)
-                        }
-                      >
-                        Retry
-                      </button>
-                    </div>
-                  )}
-
-                  {!appointmentsLoading && !appointmentsError && (
-                    <p>
-                      Loaded {appointments.length} appointments and{' '}
-                      {doctors.length} doctors from db.json.
-                    </p>
-                  )}
-                </div>
+                <AppointmentManagement
+                  appointments={enrichedAppointments}
+                  patients={patients}
+                  doctors={doctors}
+                  loading={appointmentsLoading}
+                  error={appointmentsError}
+                  onRetry={() => setAppointmentsRefreshKey((k) => k + 1)}
+                  onSaveAppointment={handleSaveAppointment}
+                  onUpdateAppointment={handleUpdateAppointment}
+                  onDeleteAppointment={handleDeleteAppointment}
+                />
               }
             />
           </Routes>
