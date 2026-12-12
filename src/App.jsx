@@ -34,7 +34,11 @@ const App = () => {
   const [patientsLoading, setPatientsLoading] = useState(true);
   const [patientsError, setPatientsError] = useState('');
   const [patientsRefreshKey, setPatientsRefreshKey] = useState(0);
-  const [doctorCount, setDoctorCount] = useState(0);
+  const [doctors, setDoctors] = useState([]);
+  const [appointments, setAppointments] = useState([]);
+  const [appointmentsLoading, setAppointmentsLoading] = useState(true);
+  const [appointmentsError, setAppointmentsError] = useState('');
+  const [appointmentsRefreshKey, setAppointmentsRefreshKey] = useState(0);
 
   const [showForm, setShowForm] = useState(false);
   const [deletingPatient, setDeletingPatient] = useState(null);
@@ -80,28 +84,60 @@ const App = () => {
   useEffect(() => {
     const controller = new AbortController();
 
-    const loadDoctorCount = async () => {
+    const loadDoctors = async () => {
       try {
         const response = await apiClient.get('/doctors', {
           signal: controller.signal,
         });
         if (Array.isArray(response.data)) {
-          setDoctorCount(response.data.length);
+          setDoctors(response.data);
         }
       } catch {
         // DoctorDirectory handles and displays doctor fetch errors
       }
     };
 
-    loadDoctorCount();
+    loadDoctors();
 
     return () => {
       controller.abort();
     };
   }, []);
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadAppointments = async () => {
+      setAppointmentsLoading(true);
+      setAppointmentsError('');
+      try {
+        const response = await apiClient.get('/appointments', {
+          signal: controller.signal,
+        });
+        setAppointments(Array.isArray(response.data) ? response.data : []);
+      } catch (err) {
+        if (axios.isCancel(err) || err?.name === 'CanceledError') {
+          return;
+        }
+        setAppointmentsError(
+          getErrorMessage(err, 'Failed to load appointments.')
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setAppointmentsLoading(false);
+        }
+      }
+    };
+
+    loadAppointments();
+
+    return () => {
+      controller.abort();
+    };
+  }, [appointmentsRefreshKey]);
+
   const handleDoctorsLoaded = useCallback((loadedDoctors) => {
-    setDoctorCount(loadedDoctors.length);
+    setDoctors(loadedDoctors);
   }, []);
 
   const query = searchText.trim().toLowerCase();
@@ -262,6 +298,9 @@ const App = () => {
   } else if (location.pathname === '/departments') {
     headerTitle = 'Departments & Specializations';
     headerSubtitle = 'Manage hospital departments and their specializations';
+  } else if (location.pathname === '/appointments') {
+    headerTitle = 'Appointments';
+    headerSubtitle = 'Schedule, track, and manage patient appointments';
   }
 
   return (
@@ -277,7 +316,7 @@ const App = () => {
                 <>
                   <div className='stats'>
                     <StatCard title='Total Patients' value={patients.length} />
-                    <StatCard title='Total Doctors' value={doctorCount} />
+                    <StatCard title='Total Doctors' value={doctors.length} />
                     <StatCard title="Today's Appointments" value={14} />
                     <StatCard title='Completed Consultations' value={9} />
                     <StatCard title='Pending Appointments' value={5} />
@@ -470,6 +509,51 @@ const App = () => {
             />
 
             <Route path='/departments' element={<DepartmentManagement />} />
+
+            <Route
+              path='/appointments'
+              element={
+                <div className='panel'>
+                  <div className='panel-header'>
+                    <h2>
+                      Appointments (
+                      {appointmentsLoading ? '...' : appointments.length})
+                    </h2>
+                  </div>
+
+                  {appointmentsLoading && (
+                    <LoadingState message='Loading appointments...' />
+                  )}
+
+                  {!appointmentsLoading && appointmentsError && (
+                    <div className='error-state' role='alert'>
+                      <p className='error-state-title'>
+                        Unable to sync appointments
+                      </p>
+                      <p className='error-state-message'>
+                        {appointmentsError}
+                      </p>
+                      <button
+                        type='button'
+                        className='btn-primary'
+                        onClick={() =>
+                          setAppointmentsRefreshKey((k) => k + 1)
+                        }
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  )}
+
+                  {!appointmentsLoading && !appointmentsError && (
+                    <p>
+                      Loaded {appointments.length} appointments and{' '}
+                      {doctors.length} doctors from db.json.
+                    </p>
+                  )}
+                </div>
+              }
+            />
           </Routes>
         </div>
       </div>

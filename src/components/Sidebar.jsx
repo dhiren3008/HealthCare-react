@@ -29,7 +29,9 @@ const Sidebar = () => {
         <li className={path === '/departments' ? 'active' : ''}>
           <Link to='/departments'>Departments</Link>
         </li>
-        <li>Appointments</li>
+        <li className={path === '/appointments' ? 'active' : ''}>
+          <Link to='/appointments'>Appointments</Link>
+        </li>
       </ul>
     </div>
   );
