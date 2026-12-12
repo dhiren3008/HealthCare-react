@@ -252,6 +252,19 @@ const App = () => {
     setShowForm(false);
   };
 
+  const hasPatientFilters =
+    searchText.trim() !== '' ||
+    genderFilter !== 'All' ||
+    statusFilter !== 'All';
+
+  const handleClearPatientFilters = () => {
+    setSearchText('');
+    setGenderFilter('All');
+    setStatusFilter('All');
+    setSortBy('none');
+    setCurrentPage(1);
+  };
+
   const handleSavePatient = async (patientData) => {
     try {
       const newPatient = {
@@ -621,6 +634,8 @@ const App = () => {
                   <PatientTable
                     onDelete={handleDeleteClick}
                     patients={paginatedPatients}
+                    hasActiveFilters={hasPatientFilters}
+                    onClearFilters={handleClearPatientFilters}
                   />
 
                   {totalPages > 1 && (

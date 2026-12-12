@@ -7,6 +7,15 @@ const PatientTable = (props) => {
     return (
       <div className='empty-state'>
         <p>No patients found.</p>
+        {props.hasActiveFilters && (
+          <button
+            type='button'
+            className='btn-secondary'
+            onClick={props.onClearFilters}
+          >
+            Clear Filters
+          </button>
+        )}
       </div>
     );
   }
