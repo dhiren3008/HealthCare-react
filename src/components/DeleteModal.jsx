@@ -9,7 +9,7 @@ const DeleteModal = (props) => {
 
   return (
     <div className='modal-overlay' onClick={handleOverlayClick}>
-      <div className='delete-modal'>
+      <div className='delete-modal' role='dialog' aria-modal='true'>
         <h3>{title}</h3>
 
         {props.message ? (

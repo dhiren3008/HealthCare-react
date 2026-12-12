@@ -314,7 +314,9 @@ const AppointmentManagement = (props) => {
                     <select
                       className='filter-select'
                       value={appt.status}
-                      disabled={updatingId === appt.id}
+                      disabled={
+                        updatingId === appt.id || appt.status === 'Cancelled'
+                      }
                       aria-label={`Status for ${appt.id}`}
                       onChange={(e) =>
                         handleStatusChange(appt.id, e.target.value)

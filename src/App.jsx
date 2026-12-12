@@ -417,6 +417,10 @@ const App = () => {
     headerSubtitle = 'Schedule, track, and manage patient appointments';
   }
 
+  useEffect(() => {
+    document.title = `${headerTitle} | HealthCare`;
+  }, [headerTitle]);
+
   return (
     <div className='dashboard'>
       <Sidebar />
@@ -428,24 +432,62 @@ const App = () => {
               path='/'
               element={
                 <>
+                  {(patientsError || appointmentsError) && (
+                    <div className='error-state' role='alert'>
+                      <p className='error-state-title'>
+                        Unable to load some dashboard data
+                      </p>
+                      <p className='error-state-message'>
+                        {patientsError || appointmentsError}
+                      </p>
+                      <button
+                        type='button'
+                        className='btn-primary'
+                        onClick={() => {
+                          if (patientsError) {
+                            setPatientsRefreshKey((k) => k + 1);
+                          }
+                          if (appointmentsError) {
+                            setAppointmentsRefreshKey((k) => k + 1);
+                          }
+                        }}
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  )}
                   <div className='stats'>
-                    <StatCard title='Total Patients' value={patients.length} />
+                    <StatCard
+                      title='Total Patients'
+                      value={patientsLoading ? '...' : patients.length}
+                    />
                     <StatCard title='Total Doctors' value={doctors.length} />
                     <StatCard
                       title="Today's Appointments"
-                      value={todaysAppointmentsCount}
+                      value={
+                        appointmentsLoading ? '...' : todaysAppointmentsCount
+                      }
                     />
                     <StatCard
                       title='Completed Consultations'
-                      value={completedAppointmentsCount}
+                      value={
+                        appointmentsLoading
+                          ? '...'
+                          : completedAppointmentsCount
+                      }
                     />
                     <StatCard
                       title='Pending Appointments'
-                      value={pendingAppointmentsCount}
+                      value={
+                        appointmentsLoading ? '...' : pendingAppointmentsCount
+                      }
                     />
                   </div>
                   <div className='lists'>
-                    <RecentPatients />
+                    <RecentPatients
+                      patients={patients}
+                      loading={patientsLoading}
+                    />
                     <UpcomingAppointments
                       appointments={enrichedAppointments}
                       loading={appointmentsLoading}

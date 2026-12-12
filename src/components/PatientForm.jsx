@@ -200,7 +200,13 @@ const PatientForm = (props) => {
 
   return (
     <div className='modal-overlay' onClick={handleOverlayClick}>
-      <form className='patient-form' onSubmit={handleSubmit} noValidate>
+      <form
+        className='patient-form'
+        onSubmit={handleSubmit}
+        noValidate
+        role='dialog'
+        aria-modal='true'
+      >
         <h3>Add New Patient</h3>
         
         <div className='form-section'>

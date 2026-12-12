@@ -121,6 +121,9 @@ body {
 .stat-card {
   flex: 1;
   min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   background-color: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 12px;
@@ -197,6 +200,10 @@ body {
   text-align: left;
   border-bottom: 1px solid #e2e8f0;
   font-size: 14px;
+}
+
+.patient-table td:first-child {
+  white-space: nowrap;
 }
 
 .patient-table th {
