@@ -602,8 +602,7 @@
       "status": "Scheduled",
       "reason": "blood test",
       "notes": "",
-      "id": "1Zp761LTXQI"
+      "id": "A007"
     }
-  ],
-  "$schema": "./node_modules/json-server/schema.json"
+  ]
 }

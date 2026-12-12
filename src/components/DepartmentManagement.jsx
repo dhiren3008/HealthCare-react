@@ -8,25 +8,36 @@ import DeleteModal from './DeleteModal';
 import ManageSpecializationsModal from './ManageSpecializationsModal';
 
 const getNextDepartmentId = (list) => {
-  const maxNum = list.reduce((max, dept) => {
-    const num = parseInt(String(dept.id).replace(/^DEP/i, ''), 10);
-    return Number.isNaN(num) ? max : Math.max(max, num);
-  }, 0);
+  let maxNum = 0;
+
+  for (const dept of list) {
+    const match = String(dept.id).match(/^DEP(\d+)$/i);
+    if (match) {
+      const num = Number(match[1]);
+      if (num > maxNum) {
+        maxNum = num;
+      }
+    }
+  }
+
   return 'DEP' + String(maxNum + 1).padStart(3, '0');
 };
 
 const getNextSpecializationId = (departments) => {
   let maxNum = 0;
 
-  departments.forEach((dept) => {
+  for (const dept of departments) {
     const specs = dept.specializations || [];
-    specs.forEach((spec) => {
-      const num = parseInt(String(spec.id).replace(/^S/i, ''), 10);
-      if (!Number.isNaN(num) && num > maxNum) {
-        maxNum = num;
+    for (const spec of specs) {
+      const match = String(spec.id).match(/^S(\d+)$/i);
+      if (match) {
+        const num = Number(match[1]);
+        if (num > maxNum) {
+          maxNum = num;
+        }
       }
-    });
-  });
+    }
+  }
 
   return 'S' + String(maxNum + 1).padStart(3, '0');
 };

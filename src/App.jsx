@@ -21,18 +21,34 @@ import apiClient, { getErrorMessage } from './api/client';
 const PATIENTS_PER_PAGE = 10;
 
 const getNextPatientId = (list) => {
-  const maxNum = list.reduce((max, patient) => {
-    const num = parseInt(String(patient.id).replace(/^P/i, ''), 10);
-    return Number.isNaN(num) ? max : Math.max(max, num);
-  }, 0);
+  let maxNum = 0;
+
+  for (const patient of list) {
+    const match = String(patient.id).match(/^P(\d+)$/i);
+    if (match) {
+      const num = Number(match[1]);
+      if (num > maxNum) {
+        maxNum = num;
+      }
+    }
+  }
+
   return 'P' + String(maxNum + 1).padStart(3, '0');
 };
 
 const getNextAppointmentId = (list) => {
-  const maxNum = list.reduce((max, appointment) => {
-    const num = parseInt(String(appointment.id).replace(/^A/i, ''), 10);
-    return Number.isNaN(num) ? max : Math.max(max, num);
-  }, 0);
+  let maxNum = 0;
+
+  for (const appointment of list) {
+    const match = String(appointment.id).match(/^A(\d+)$/i);
+    if (match) {
+      const num = Number(match[1]);
+      if (num > maxNum) {
+        maxNum = num;
+      }
+    }
+  }
+
   return 'A' + String(maxNum + 1).padStart(3, '0');
 };
 
