@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
@@ -6,6 +7,7 @@ import StatCard from './components/StatCard';
 import RecentPatients from './components/RecentPatients';
 import UpcomingAppointments from './components/UpcomingAppointments';
 import PatientTable from './components/PatientTable';
+import PatientDetails from './components/PatientDetails';
 import PatientForm from './components/PatientForm';
 import DeleteModal from './components/DeleteModal';
 import RegistrationForm from './components/RegistrationForm';
@@ -26,7 +28,8 @@ const getNextPatientId = (list) => {
 };
 
 const App = () => {
-  const [activeTab, setActiveTab] = useState('Dashboard');
+  const location = useLocation();
+  const navigate = useNavigate();
   const [patients, setPatients] = useState([]);
   const [patientsLoading, setPatientsLoading] = useState(true);
   const [patientsError, setPatientsError] = useState('');
@@ -34,7 +37,6 @@ const App = () => {
   const [doctorCount, setDoctorCount] = useState(0);
 
   const [showForm, setShowForm] = useState(false);
-  const [editingPatient, setEditingPatient] = useState(null);
   const [deletingPatient, setDeletingPatient] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [genderFilter, setGenderFilter] = useState('All');
@@ -165,46 +167,45 @@ const App = () => {
     }
   };
 
-  const handleEditClick = (patient) => {
-    setEditingPatient(patient);
-    setShowForm(true);
-  };
-
   const handleCloseForm = () => {
     setShowForm(false);
-    setEditingPatient(null);
   };
 
   const handleSavePatient = async (patientData) => {
     try {
-      if (editingPatient) {
-        const response = await apiClient.put(
-          `/patients/${editingPatient.id}`,
-          {
-            id: editingPatient.id,
-            ...patientData,
-          }
-        );
-        const updatedRecord = response.data;
-        setPatients((prev) =>
-          prev.map((patient) =>
-            patient.id === editingPatient.id ? updatedRecord : patient
-          )
-        );
-      } else {
-        const newPatient = {
-          id: getNextPatientId(patients),
-          ...patientData,
-        };
-        const response = await apiClient.post('/patients', newPatient);
-        setPatients((prev) => [response.data, ...prev]);
-        setCurrentPage(1);
-      }
+      const newPatient = {
+        id: getNextPatientId(patients),
+        ...patientData,
+      };
+      const response = await apiClient.post('/patients', newPatient);
+      setPatients((prev) => [response.data, ...prev]);
+      setCurrentPage(1);
 
       setPatientsError('');
       handleCloseForm();
     } catch (err) {
       setPatientsError(getErrorMessage(err, 'Failed to save patient.'));
+    }
+  };
+
+  const handleUpdatePatient = async (patientId, updatedFields) => {
+    try {
+      const response = await apiClient.patch(
+        `/patients/${patientId}`,
+        updatedFields
+      );
+      const updatedRecord = response.data;
+      setPatients((prev) =>
+        prev.map((patient) =>
+          patient.id === patientId ? updatedRecord : patient
+        )
+      );
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: getErrorMessage(err, 'Failed to update patient.'),
+      };
     }
   };
 
@@ -231,77 +232,75 @@ const App = () => {
       setNextRegId(nextRegId + 1);
     }
 
-    setActiveTab('Registered Data');
+    navigate('/registered-data');
   };
 
   const handleEditRegistration = (record) => {
     setEditingRegistration(record);
-    setActiveTab('Registration');
+    navigate('/registration');
   };
 
   const handleCancelEditRegistration = () => {
     setEditingRegistration(null);
   };
 
-  const handleTabChange = (tab) => {
-    setEditingRegistration(null);
-    setActiveTab(tab);
-  };
-
   let headerTitle = 'Healthcare Dashboard';
   let headerSubtitle = 'Overview of patients, doctors, and appointments';
 
-  if (activeTab === 'Patients') {
+  if (location.pathname.startsWith('/patients')) {
     headerTitle = 'Patient Management';
     headerSubtitle = 'View, search, filter, and manage patients';
-  } else if (activeTab === 'Registration') {
+  } else if (location.pathname === '/registration') {
     headerTitle = 'Patient Registration';
     headerSubtitle = 'Register a patient and record medical information';
-  } else if (activeTab === 'Registered Data') {
+  } else if (location.pathname === '/registered-data') {
     headerTitle = 'Registered Data';
     headerSubtitle = 'View and edit submitted patient registrations';
-  } else if (activeTab === 'Doctors') {
+  } else if (location.pathname === '/doctors') {
     headerTitle = 'Doctor Directory';
     headerSubtitle = 'Browse doctors, specializations, experience, and availability';
-  } else if (activeTab === 'Departments') {
+  } else if (location.pathname === '/departments') {
     headerTitle = 'Departments & Specializations';
     headerSubtitle = 'Manage hospital departments and their specializations';
   }
 
   return (
     <div className='dashboard'>
-      <Sidebar activeTab={activeTab} setActiveTab={handleTabChange} />
+      <Sidebar />
       <div className='main'>
         <Header title={headerTitle} subtitle={headerSubtitle} />
         <div className='content'>
-          {activeTab === 'Dashboard' && (
-            <>
-              <div className='stats'>
-                <StatCard title='Total Patients' value={patients.length} />
-                <StatCard title='Total Doctors' value={doctorCount} />
-                <StatCard title="Today's Appointments" value={14} />
-                <StatCard title='Completed Consultations' value={9} />
-                <StatCard title='Pending Appointments' value={5} />
-              </div>
-              <div className='lists'>
-                <RecentPatients />
-                <UpcomingAppointments />
-              </div>
-            </>
-          )}
+          <Routes>
+            <Route
+              path='/'
+              element={
+                <>
+                  <div className='stats'>
+                    <StatCard title='Total Patients' value={patients.length} />
+                    <StatCard title='Total Doctors' value={doctorCount} />
+                    <StatCard title="Today's Appointments" value={14} />
+                    <StatCard title='Completed Consultations' value={9} />
+                    <StatCard title='Pending Appointments' value={5} />
+                  </div>
+                  <div className='lists'>
+                    <RecentPatients />
+                    <UpcomingAppointments />
+                  </div>
+                </>
+              }
+            />
 
-          {activeTab === 'Patients' && (
-            <div className='panel'>
+            <Route
+              path='/patients'
+              element={
+                <div className='panel'>
               <div className='panel-header'>
                 <h2>Patients ({patientsLoading ? '...' : sortedPatients.length})</h2>
                 <div className='action-buttons'>
                   <button
                     type='button'
                     className='btn-primary'
-                    onClick={() => {
-                      setEditingPatient(null);
-                      setShowForm(true);
-                    }}
+                    onClick={() => setShowForm(true)}
                   >
                     + Add Patient
                   </button>
@@ -311,7 +310,6 @@ const App = () => {
               {showForm && (
                 <PatientForm
                   patients={patients}
-                  editingPatient={editingPatient}
                   onSavePatient={handleSavePatient}
                   onCancel={handleCloseForm}
                 />
@@ -398,7 +396,6 @@ const App = () => {
               {!patientsLoading && !patientsError && (
                 <>
                   <PatientTable
-                    onEdit={handleEditClick}
                     onDelete={handleDeleteClick}
                     patients={paginatedPatients}
                   />
@@ -431,29 +428,49 @@ const App = () => {
                 </>
               )}
             </div>
-          )}
-
-          {activeTab === 'Registration' && (
-            <RegistrationForm
-              key={editingRegistration ? editingRegistration.id : 'new'}
-              editingRegistration={editingRegistration}
-              onSaveRegistration={handleSaveRegistration}
-              onCancelEdit={handleCancelEditRegistration}
+              }
             />
-          )}
 
-          {activeTab === 'Registered Data' && (
-            <RegisteredData
-              records={registeredPatients}
-              onEdit={handleEditRegistration}
+            <Route
+              path='/patients/:id'
+              element={
+                <PatientDetails
+                  patients={patients}
+                  patientsLoading={patientsLoading}
+                  onUpdatePatient={handleUpdatePatient}
+                />
+              }
             />
-          )}
 
-          {activeTab === 'Doctors' && (
-            <DoctorDirectory onDoctorsLoaded={handleDoctorsLoaded} />
-          )}
+            <Route
+              path='/registration'
+              element={
+                <RegistrationForm
+                  key={editingRegistration ? editingRegistration.id : 'new'}
+                  editingRegistration={editingRegistration}
+                  onSaveRegistration={handleSaveRegistration}
+                  onCancelEdit={handleCancelEditRegistration}
+                />
+              }
+            />
 
-          {activeTab === 'Departments' && <DepartmentManagement />}
+            <Route
+              path='/registered-data'
+              element={
+                <RegisteredData
+                  records={registeredPatients}
+                  onEdit={handleEditRegistration}
+                />
+              }
+            />
+
+            <Route
+              path='/doctors'
+              element={<DoctorDirectory onDoctorsLoaded={handleDoctorsLoaded} />}
+            />
+
+            <Route path='/departments' element={<DepartmentManagement />} />
+          </Routes>
         </div>
       </div>
     </div>

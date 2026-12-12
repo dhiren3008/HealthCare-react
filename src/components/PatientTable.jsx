@@ -1,4 +1,8 @@
+import { Link, useNavigate } from 'react-router-dom';
+
 const PatientTable = (props) => {
+  const navigate = useNavigate();
+
   if (props.patients.length === 0) {
     return (
       <div className='empty-state'>
@@ -27,7 +31,14 @@ const PatientTable = (props) => {
             return (
               <tr key={patient.id}>
                 <td>{patient.id}</td>
-                <td>{patient.name}</td>
+                <td>
+                  <Link
+                    to={'/patients/' + patient.id}
+                    className='patient-link'
+                  >
+                    {patient.name}
+                  </Link>
+                </td>
                 <td>{patient.age}</td>
                 <td>{patient.gender}</td>
                 <td>{patient.contact}</td>
@@ -37,10 +48,10 @@ const PatientTable = (props) => {
                   <div className='action-buttons'>
                     <button
                       type='button'
-                      className='btn-edit'
-                      onClick={() => props.onEdit(patient)}
+                      className='btn-view'
+                      onClick={() => navigate('/patients/' + patient.id)}
                     >
-                      Edit
+                      View Details
                     </button>
                     <button
                       type='button'

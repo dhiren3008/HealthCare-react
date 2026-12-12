@@ -1,4 +1,9 @@
-const Sidebar = (props) => {
+import { Link, useLocation } from 'react-router-dom';
+
+const Sidebar = () => {
+  const location = useLocation();
+  const path = location.pathname;
+
   return (
     <div className='sidebar'>
       <div className='brand-logo'>
@@ -6,41 +11,23 @@ const Sidebar = (props) => {
         <span>HealthCare</span>
       </div>
       <ul>
-        <li
-          className={props.activeTab === 'Dashboard' ? 'active' : ''}
-          onClick={() => props.setActiveTab('Dashboard')}
-        >
-          Dashboard
+        <li className={path === '/' ? 'active' : ''}>
+          <Link to='/'>Dashboard</Link>
         </li>
-        <li
-          className={props.activeTab === 'Patients' ? 'active' : ''}
-          onClick={() => props.setActiveTab('Patients')}
-        >
-          Patients
+        <li className={path.startsWith('/patients') ? 'active' : ''}>
+          <Link to='/patients'>Patients</Link>
         </li>
-        <li
-          className={props.activeTab === 'Registration' ? 'active' : ''}
-          onClick={() => props.setActiveTab('Registration')}
-        >
-          Registration
+        <li className={path === '/registration' ? 'active' : ''}>
+          <Link to='/registration'>Registration</Link>
         </li>
-        <li
-          className={props.activeTab === 'Registered Data' ? 'active' : ''}
-          onClick={() => props.setActiveTab('Registered Data')}
-        >
-          Registered Data
+        <li className={path === '/registered-data' ? 'active' : ''}>
+          <Link to='/registered-data'>Registered Data</Link>
         </li>
-        <li
-          className={props.activeTab === 'Doctors' ? 'active' : ''}
-          onClick={() => props.setActiveTab('Doctors')}
-        >
-          Doctors
+        <li className={path === '/doctors' ? 'active' : ''}>
+          <Link to='/doctors'>Doctors</Link>
         </li>
-        <li
-          className={props.activeTab === 'Departments' ? 'active' : ''}
-          onClick={() => props.setActiveTab('Departments')}
-        >
-          Departments
+        <li className={path === '/departments' ? 'active' : ''}>
+          <Link to='/departments'>Departments</Link>
         </li>
         <li>Appointments</li>
       </ul>

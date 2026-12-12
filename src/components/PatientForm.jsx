@@ -1,20 +1,93 @@
 import { useState } from 'react';
+import FormInput from './FormInput';
+import FormSelect from './FormSelect';
+import FormTextarea from './FormTextarea';
+
+const calculateAge = (dob) => {
+  if (!dob) {
+    return '';
+  }
+
+  const today = new Date();
+  const birthDate = new Date(dob + 'T00:00:00');
+
+  if (isNaN(birthDate.getTime()) || birthDate > today) {
+    return '';
+  }
+
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+
+  if (
+    monthDiff < 0 ||
+    (monthDiff === 0 && today.getDate() < birthDate.getDate())
+  ) {
+    age = age - 1;
+  }
+
+  return String(age);
+};
 
 const PatientForm = (props) => {
   const today = new Date().toLocaleDateString('en-CA');
-  const editing = props.editingPatient;
 
-  const [name, setName] = useState(editing ? editing.name : '');
-  const [age, setAge] = useState(editing ? editing.age : '');
-  const [gender, setGender] = useState(editing ? editing.gender : 'Male');
-  const [contact, setContact] = useState(editing ? editing.contact : '');
-  const [registrationDate, setRegistrationDate] = useState(editing ? editing.registrationDate : today);
-  const [status, setStatus] = useState(editing ? editing.status : 'Active');
+  const [formData, setFormData] = useState({
+    name: '',
+    dob: '',
+    age: '',
+    gender: 'Male',
+    contact: '',
+    email: '',
+    address: '',
+    registrationDate: today,
+    status: 'Active',
+    bloodGroup: '',
+    conditions: '',
+    allergies: '',
+    medications: '',
+    history: '',
+  });
   const [errors, setErrors] = useState({});
 
-  const clearError = (field) => {
-    if (errors[field]) {
-      setErrors({ ...errors, [field]: '' });
+  const handleChange = (e) => {
+    const name = e.target.name;
+    const value = e.target.value;
+
+    if (name === 'contact' && !/^\d{0,10}$/.test(value)) {
+      return;
+    }
+
+    if (name === 'age' && value !== '' && (!/^\d+$/.test(value) || Number(value) > 120)) {
+      return;
+    }
+
+    if (name === 'dob') {
+      const nextAge = calculateAge(value);
+      setFormData({
+        ...formData,
+        dob: value,
+        age: nextAge,
+      });
+      if (errors.dob || errors.age) {
+        setErrors({
+          ...errors,
+          dob: '',
+          age: '',
+        });
+      }
+      return;
+    }
+
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+
+    if (errors[name]) {
+      setErrors({
+        ...errors,
+        [name]: '',
+      });
     }
   };
 
@@ -22,8 +95,10 @@ const PatientForm = (props) => {
     e.preventDefault();
 
     const newErrors = {};
-    const trimmedName = name.trim();
-    const trimmedContact = contact.trim();
+    const trimmedName = formData.name.trim();
+    const trimmedContact = formData.contact.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedAddress = formData.address.trim();
 
     if (!trimmedName) {
       newErrors.name = 'Full name is required.';
@@ -35,13 +110,25 @@ const PatientForm = (props) => {
       newErrors.name = 'Name must contain at least one letter.';
     }
 
-    if (String(age).trim() === '') {
+    if (!formData.dob) {
+      newErrors.dob = 'Date of birth is required.';
+    } else if (calculateAge(formData.dob) === '') {
+      newErrors.dob = 'Date of birth cannot be in the future.';
+    } else if (Number(calculateAge(formData.dob)) > 120) {
+      newErrors.dob = 'Age must be 120 or less.';
+    }
+
+    if (String(formData.age).trim() === '') {
       newErrors.age = 'Age is required.';
     } else {
-      const ageNum = Number(age);
+      const ageNum = Number(formData.age);
       if (!Number.isInteger(ageNum) || ageNum < 0 || ageNum > 120) {
         newErrors.age = 'Age must be a whole number between 0 and 120.';
       }
+    }
+
+    if (!formData.gender) {
+      newErrors.gender = 'Gender is required.';
     }
 
     if (!trimmedContact) {
@@ -49,23 +136,37 @@ const PatientForm = (props) => {
     } else if (!/^[6-9]\d{9}$/.test(trimmedContact)) {
       newErrors.contact = 'Mobile number must be 10 digits starting with 6-9.';
     } else if (
-      (props.patients || []).some(
-        (patient) =>
-          patient.contact === trimmedContact &&
-          (!editing || patient.id !== editing.id)
-      )
+      (props.patients || []).some((patient) => patient.contact === trimmedContact)
     ) {
       newErrors.contact = 'A patient with this mobile number already exists.';
     }
 
-    if (!registrationDate) {
+    if (!trimmedEmail) {
+      newErrors.email = 'Email address is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      newErrors.email = 'Please enter a valid email address.';
+    }
+
+    if (!formData.registrationDate) {
       newErrors.registrationDate = 'Registration date is required.';
-    } else if (!editing && registrationDate < today) {
+    } else if (formData.registrationDate < today) {
       newErrors.registrationDate = 'Registration date cannot be in the past.';
-    } else if (editing && registrationDate < '2020-01-01') {
-      newErrors.registrationDate = 'Registration date must be from 2020 onwards.';
-    } else if (registrationDate > today) {
+    } else if (formData.registrationDate > today) {
       newErrors.registrationDate = 'Registration date cannot be in the future.';
+    }
+
+    if (!formData.status) {
+      newErrors.status = 'Status is required.';
+    }
+
+    if (!trimmedAddress) {
+      newErrors.address = 'Address is required.';
+    } else if (trimmedAddress.length < 5) {
+      newErrors.address = 'Please enter a complete address.';
+    }
+
+    if (!formData.bloodGroup) {
+      newErrors.bloodGroup = 'Blood group is required.';
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -75,21 +176,20 @@ const PatientForm = (props) => {
 
     props.onSavePatient({
       name: trimmedName,
-      age: Number(age),
-      gender: gender,
+      dob: formData.dob,
+      age: Number(formData.age),
+      gender: formData.gender,
       contact: trimmedContact,
-      registrationDate: registrationDate,
-      status: status,
+      email: trimmedEmail,
+      address: trimmedAddress,
+      registrationDate: formData.registrationDate,
+      status: formData.status,
+      bloodGroup: formData.bloodGroup,
+      conditions: formData.conditions.trim(),
+      allergies: formData.allergies.trim(),
+      medications: formData.medications.trim(),
+      history: formData.history.trim(),
     });
-
-    // Clear form after adding
-    setName('');
-    setAge('');
-    setGender('Male');
-    setContact('');
-    setRegistrationDate(today);
-    setStatus('Active');
-    setErrors({});
   };
 
   const handleOverlayClick = (e) => {
@@ -101,114 +201,177 @@ const PatientForm = (props) => {
   return (
     <div className='modal-overlay' onClick={handleOverlayClick}>
       <form className='patient-form' onSubmit={handleSubmit} noValidate>
-      <h3>{editing ? 'Edit Patient' : 'Add New Patient'}</h3>
-
-      <div className='form-grid'>
-        <div className='form-group'>
-          <label>Full Name<span>*</span></label>
-          <input
-            type='text'
-            maxLength={50}
-            className={errors.name ? 'input-error' : ''}
-            placeholder='e.g. Ritu Verma'
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              clearError('name');
-            }}
-          />
-          {errors.name && <p className='field-error'>{errors.name}</p>}
+        <h3>Add New Patient</h3>
+        
+        <div className='form-section'>
+          <div className='wizard-header'>
+            <h3>Personal Information</h3>
+            <p>Fill in the patient&apos;s personal details below.</p>
+          </div>
+          <div className='wizard-grid'>
+            <FormInput
+              label='Full Name'
+              name='name'
+              value={formData.name}
+              onChange={handleChange}
+              error={errors.name}
+              placeholder='e.g. Ritu Verma'
+              maxLength={50}
+              required={true}
+            />
+            <FormInput
+              label='Date of Birth'
+              name='dob'
+              type='date'
+              max={today}
+              value={formData.dob}
+              onChange={handleChange}
+              error={errors.dob}
+              required={true}
+            />
+            <FormInput
+              label='Age'
+              name='age'
+              inputMode='numeric'
+              maxLength={3}
+              value={formData.age}
+              onChange={handleChange}
+              error={errors.age}
+              placeholder='Auto-calculated'
+              required={true}
+            />
+            <FormSelect
+              label='Gender'
+              name='gender'
+              value={formData.gender}
+              onChange={handleChange}
+              error={errors.gender}
+              options={['Male', 'Female', 'Other']}
+              placeholder='Select Gender'
+              required={true}
+            />
+            <FormInput
+              label='Mobile Number'
+              name='contact'
+              inputMode='numeric'
+              maxLength={10}
+              value={formData.contact}
+              onChange={handleChange}
+              error={errors.contact}
+              placeholder='e.g. 9876543210'
+              required={true}
+            />
+            <FormInput
+              label='Email Address'
+              name='email'
+              type='email'
+              value={formData.email}
+              onChange={handleChange}
+              error={errors.email}
+              placeholder='e.g. ritu@example.com'
+              required={true}
+            />
+            <FormInput
+              label='Registration Date'
+              name='registrationDate'
+              type='date'
+              min={today}
+              max={today}
+              value={formData.registrationDate}
+              onChange={handleChange}
+              error={errors.registrationDate}
+              required={true}
+            />
+            <FormSelect
+              label='Status'
+              name='status'
+              value={formData.status}
+              onChange={handleChange}
+              error={errors.status}
+              options={['Active', 'Admitted', 'Discharged']}
+              placeholder='Select Status'
+              required={true}
+            />
+            <div className='full-width'>
+              <FormTextarea
+                label='Address'
+                name='address'
+                value={formData.address}
+                onChange={handleChange}
+                error={errors.address}
+                placeholder='Enter full address'
+                maxLength={200}
+                required={true}
+              />
+            </div>
+          </div>
         </div>
 
-        <div className='form-group'>
-          <label>Age<span>*</span></label>
-          <input
-            type='text'
-            inputMode='numeric'
-            maxLength={3}
-            className={errors.age ? 'input-error' : ''}
-            placeholder='e.g. 32'
-            value={age}
-            onChange={(e) => {
-              const val = e.target.value;
-              if (val === '' || (/^\d+$/.test(val) && Number(val) <= 120)) {
-                setAge(val);
-                clearError('age');
-              }
-            }}
-          />
-          {errors.age && <p className='field-error'>{errors.age}</p>}
+        <div className='form-section'>
+          <div className='wizard-header'>
+            <h3>Medical Information</h3>
+            <p>Enter blood group and medical details.</p>
+          </div>
+          <div className='wizard-grid'>
+            <div className='full-width'>
+              <FormSelect
+                label='Blood Group'
+                name='bloodGroup'
+                value={formData.bloodGroup}
+                onChange={handleChange}
+                error={errors.bloodGroup}
+                options={['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']}
+                placeholder='Select Blood Group'
+                required={true}
+              />
+            </div>
+            <FormTextarea
+              label='Existing Conditions'
+              name='conditions'
+              value={formData.conditions}
+              onChange={handleChange}
+              placeholder='e.g. Diabetes, Asthma'
+              maxLength={250}
+            />
+            <FormTextarea
+              label='Allergies'
+              name='allergies'
+              value={formData.allergies}
+              onChange={handleChange}
+              placeholder='e.g. Penicillin, Peanuts'
+              maxLength={250}
+            />
+            <FormTextarea
+              label='Current Medications'
+              name='medications'
+              value={formData.medications}
+              onChange={handleChange}
+              placeholder='Current medications and dosage'
+              maxLength={250}
+            />
+            <FormTextarea
+              label='Medical History'
+              name='history'
+              value={formData.history}
+              onChange={handleChange}
+              placeholder='Past surgeries or hospitalizations'
+              maxLength={250}
+            />
+          </div>
         </div>
 
-        <div className='form-group'>
-          <label>Gender<span>*</span></label>
-          <select value={gender} onChange={(e) => setGender(e.target.value)}>
-            <option value='Male'>Male</option>
-            <option value='Female'>Female</option>
-            <option value='Other'>Other</option>
-          </select>
+        <div className='form-actions'>
+          <button type='submit' className='btn-primary'>
+            Save Patient
+          </button>
+          <button
+            type='button'
+            className='btn-secondary'
+            onClick={props.onCancel}
+          >
+            Cancel
+          </button>
         </div>
-
-        <div className='form-group'>
-          <label>Mobile Number<span>*</span></label>
-          <input
-            type='text'
-            inputMode='numeric'
-            maxLength={10}
-            className={errors.contact ? 'input-error' : ''}
-            placeholder='e.g. 9876543210'
-            value={contact}
-            onChange={(e) => {
-              const val = e.target.value;
-              if (/^\d{0,10}$/.test(val)) {
-                setContact(val);
-                clearError('contact');
-              }
-            }}
-          />
-          {errors.contact && <p className='field-error'>{errors.contact}</p>}
-        </div>
-
-        <div className='form-group'>
-          <label>Registration Date<span>*</span></label>
-          <input
-            type='date'
-            min={editing ? '2020-01-01' : today}
-            max={today}
-            className={errors.registrationDate ? 'input-error' : ''}
-            value={registrationDate}
-            onChange={(e) => {
-              setRegistrationDate(e.target.value);
-              clearError('registrationDate');
-            }}
-          />
-          {errors.registrationDate && (
-            <p className='field-error'>{errors.registrationDate}</p>
-          )}
-        </div>
-
-        <div className='form-group'>
-          <label>Status<span>*</span></label>
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value='Active'>Active</option>
-            <option value='Admitted'>Admitted</option>
-            <option value='Discharged'>Discharged</option>
-          </select>
-        </div>
-      </div>
-
-      <div className='form-actions'>
-        <button type='submit' className='btn-primary'>
-          {editing ? 'Update Patient' : 'Save Patient'}
-        </button>
-        <button
-          type='button'
-          className='btn-secondary'
-          onClick={props.onCancel}
-        >
-          Cancel
-        </button>
-      </div>
       </form>
     </div>
   );
