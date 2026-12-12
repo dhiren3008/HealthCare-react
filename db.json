@@ -526,5 +526,73 @@
       ]
     }
   ],
+  "appointments": [
+    {
+      "id": "A001",
+      "patientId": "P001",
+      "doctorId": "D001",
+      "date": "2026-12-12",
+      "time": "10:30 AM",
+      "type": "Follow-up",
+      "status": "Scheduled",
+      "reason": "Blood pressure review",
+      "notes": "Bring recent BP log"
+    },
+    {
+      "id": "A002",
+      "patientId": "P004",
+      "doctorId": "D002",
+      "date": "2026-12-12",
+      "time": "11:30 AM",
+      "type": "In-Person",
+      "status": "Scheduled",
+      "reason": "Skin allergy consultation",
+      "notes": ""
+    },
+    {
+      "id": "A003",
+      "patientId": "P005",
+      "doctorId": "D003",
+      "date": "2026-12-12",
+      "time": "02:00 PM",
+      "type": "Checkup",
+      "status": "Completed",
+      "reason": "Routine physical checkup",
+      "notes": "Vitals normal"
+    },
+    {
+      "id": "A004",
+      "patientId": "P002",
+      "doctorId": "D006",
+      "date": "2026-12-13",
+      "time": "09:30 AM",
+      "type": "Follow-up",
+      "status": "Scheduled",
+      "reason": "Asthma inhaler review",
+      "notes": ""
+    },
+    {
+      "id": "A005",
+      "patientId": "P006",
+      "doctorId": "D009",
+      "date": "2026-12-14",
+      "time": "10:00 AM",
+      "type": "In-Person",
+      "status": "Cancelled",
+      "reason": "Knee pain evaluation",
+      "notes": "Patient requested reschedule"
+    },
+    {
+      "id": "A006",
+      "patientId": "P003",
+      "doctorId": "D001",
+      "date": "2026-12-11",
+      "time": "01:00 PM",
+      "type": "Checkup",
+      "status": "Completed",
+      "reason": "ECG and cardiac screening",
+      "notes": "Report reviewed"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }
