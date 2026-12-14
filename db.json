@@ -6,7 +6,7 @@
       "dob": "1992-05-14",
       "age": 34,
       "gender": "Male",
-      "contact": "9876543210",
+      "contact": "9876545210",
       "registrationDate": "2026-11-02",
       "status": "Active",
       "email": "aarav.sharma@example.com",
@@ -217,6 +217,23 @@
       "contact": "9933445566",
       "registrationDate": "2026-12-07",
       "status": "Admitted"
+    },
+    {
+      "id": "P023",
+      "name": "Sid",
+      "dob": "2019-02-13",
+      "age": 7,
+      "gender": "Male",
+      "contact": "9529768851",
+      "email": "sid@gmail.com",
+      "address": "soadjnjasndkjad",
+      "registrationDate": "2026-12-14",
+      "status": "Active",
+      "bloodGroup": "A+",
+      "conditions": "",
+      "allergies": "",
+      "medications": "",
+      "history": ""
     }
   ],
   "doctors": [
@@ -306,7 +323,7 @@
       "specialization": "General Medicine",
       "qualification": "MBBS, MD, DM (Neurology)",
       "experience": 18,
-      "availability": "On Leave",
+      "availability": "Available",
       "consultationFee": 1500,
       "email": "farhan.siddiqui@healthcare.org",
       "phone": "9900223344",
@@ -398,6 +415,24 @@
       ],
       "rating": 4.4,
       "bio": "Orthopedic consultant focused on fracture management, spine posture care, and physiotherapy coordination."
+    },
+    {
+      "id": "D010",
+      "name": "Yash Sarnaik",
+      "specialization": "Dermatology",
+      "qualification": "MBBS, MD,",
+      "experience": 1.2,
+      "availability": "Available",
+      "consultationFee": 1200,
+      "phone": "9674985646",
+      "email": "yash@gamil.com",
+      "timings": "Mon - Fri, 09:00 AM - 05:00 PM",
+      "department": "Dermatology Department",
+      "languages": [
+        "English"
+      ],
+      "rating": 4.5,
+      "bio": "Yash Sarnaik is a Dermatology specialist."
     }
   ],
   "departments": [
@@ -589,7 +624,7 @@
       "date": "2026-12-11",
       "time": "01:00 PM",
       "type": "Checkup",
-      "status": "Completed",
+      "status": "Scheduled",
       "reason": "ECG and cardiac screening",
       "notes": "Report reviewed"
     },
@@ -603,6 +638,17 @@
       "reason": "blood test",
       "notes": "",
       "id": "A007"
+    },
+    {
+      "id": "A008",
+      "patientId": "P023",
+      "doctorId": "D002",
+      "date": "2026-12-14",
+      "time": "02:00 PM",
+      "type": "In-Person",
+      "status": "Scheduled",
+      "reason": "Acne outburst",
+      "notes": "dsfsdfsdf"
     }
   ]
 }
