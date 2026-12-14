@@ -92,7 +92,7 @@ const DepartmentDetails = (props) => {
         <div className='form-actions'>
           <button
             type='button'
-            className='btn-secondary'
+            className='btn-primary'
             onClick={props.onClose}
           >
             Close

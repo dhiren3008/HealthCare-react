@@ -6,6 +6,10 @@ import DepartmentDetails from './DepartmentDetails';
 import DepartmentForm from './DepartmentForm';
 import DeleteModal from './DeleteModal';
 import ManageSpecializationsModal from './ManageSpecializationsModal';
+import Pagination from './Pagination';
+import { paginateItems } from '../utils/pagination';
+
+const DEPARTMENTS_PER_PAGE = 6;
 
 const getNextDepartmentId = (list) => {
   let maxNum = 0;
@@ -52,6 +56,7 @@ const DepartmentManagement = () => {
 
   const [searchName, setSearchName] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedDepartmentId, setSelectedDepartmentId] = useState(null);
   const [managingDepartmentId, setManagingDepartmentId] = useState(null);
   const [showForm, setShowForm] = useState(false);
@@ -122,6 +127,12 @@ const DepartmentManagement = () => {
     return matchesName && matchesStatus;
   });
 
+  const {
+    paginatedItems: paginatedDepartments,
+    safePage,
+    totalPages,
+  } = paginateItems(filteredDepartments, currentPage, DEPARTMENTS_PER_PAGE);
+
   const selectedDepartment =
     departments.find((department) => department.id === selectedDepartmentId) ||
     null;
@@ -140,6 +151,7 @@ const DepartmentManagement = () => {
   const handleClearFilters = () => {
     setSearchName('');
     setStatusFilter('All');
+    setCurrentPage(1);
   };
 
   const handleCloseForm = () => {
@@ -180,6 +192,7 @@ const DepartmentManagement = () => {
         };
         const response = await apiClient.post('/departments', newDepartment);
         setDepartments((prev) => [response.data, ...prev]);
+        setCurrentPage(1);
       }
 
       setSaveError('');
@@ -436,12 +449,18 @@ const DepartmentManagement = () => {
           className='search-input'
           placeholder='Search department by name...'
           value={searchName}
-          onChange={(e) => setSearchName(e.target.value)}
+          onChange={(e) => {
+            setSearchName(e.target.value);
+            setCurrentPage(1);
+          }}
         />
         <select
           className='filter-select'
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setCurrentPage(1);
+          }}
           aria-label='Filter by status'
         >
           <option value='All'>All Statuses</option>
@@ -486,13 +505,21 @@ const DepartmentManagement = () => {
               </button>
             </div>
           ) : (
-            <div className='doctor-grid department-grid'>
-              {filteredDepartments.map((department) => {
+            <>
+              <div className='doctor-grid department-grid'>
+                {paginatedDepartments.map((department) => {
                 const isActive = department.status === 'Active';
                 const specCount = (department.specializations || []).length;
 
                 return (
-                  <article key={department.id} className='doctor-card'>
+                  <article
+                    key={department.id}
+                    className='doctor-card'
+                    onClick={() => {
+                      setSaveError('');
+                      setSelectedDepartmentId(department.id);
+                    }}
+                  >
                     <div className='doctor-card-top'>
                       <div>
                         <h3>{department.name}</h3>
@@ -522,17 +549,8 @@ const DepartmentManagement = () => {
                         <button
                           type='button'
                           className='btn-view'
-                          onClick={() => {
-                            setSaveError('');
-                            setSelectedDepartmentId(department.id);
-                          }}
-                        >
-                          View Details
-                        </button>
-                        <button
-                          type='button'
-                          className='btn-view'
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation();
                             setSaveError('');
                             setManagingDepartmentId(department.id);
                           }}
@@ -542,16 +560,20 @@ const DepartmentManagement = () => {
                         <button
                           type='button'
                           className='btn-edit'
-                          onClick={() => handleEditClick(department)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditClick(department);
+                          }}
                         >
                           Edit
                         </button>
                         <button
                           type='button'
                           className='btn-delete'
-                          onClick={() =>
-                            handleRequestDeleteDepartment(department)
-                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRequestDeleteDepartment(department);
+                          }}
                         >
                           Delete
                         </button>
@@ -560,7 +582,14 @@ const DepartmentManagement = () => {
                   </article>
                 );
               })}
-            </div>
+              </div>
+
+              <Pagination
+                currentPage={safePage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+              />
+            </>
           )}
 
           <DepartmentDetails
