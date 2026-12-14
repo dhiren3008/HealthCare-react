@@ -8,6 +8,7 @@ import RecentPatients from './components/RecentPatients';
 import UpcomingAppointments from './components/UpcomingAppointments';
 import PatientTable from './components/PatientTable';
 import PatientDetails from './components/PatientDetails';
+import PatientDetailsModal from './components/PatientDetailsModal';
 import PatientForm from './components/PatientForm';
 import DeleteModal from './components/DeleteModal';
 import RegistrationForm from './components/RegistrationForm';
@@ -86,6 +87,10 @@ const App = () => {
   const [appointmentsRefreshKey, setAppointmentsRefreshKey] = useState(0);
 
   const [showForm, setShowForm] = useState(false);
+  const [editingPatient, setEditingPatient] = useState(null);
+  const [viewingPatient, setViewingPatient] = useState(null);
+  const [isSavingPatient, setIsSavingPatient] = useState(false);
+  const [patientSaveError, setPatientSaveError] = useState('');
   const [deletingPatient, setDeletingPatient] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [genderFilter, setGenderFilter] = useState('All');
@@ -248,8 +253,25 @@ const App = () => {
     }
   };
 
+  const handleOpenAddPatient = () => {
+    setEditingPatient(null);
+    setPatientSaveError('');
+    setShowForm(true);
+  };
+
+  const handleEditPatient = (patient) => {
+    setEditingPatient(patient);
+    setPatientSaveError('');
+    setShowForm(true);
+  };
+
   const handleCloseForm = () => {
+    if (isSavingPatient) {
+      return;
+    }
     setShowForm(false);
+    setEditingPatient(null);
+    setPatientSaveError('');
   };
 
   const hasPatientFilters =
@@ -266,6 +288,22 @@ const App = () => {
   };
 
   const handleSavePatient = async (patientData) => {
+    setIsSavingPatient(true);
+    setPatientSaveError('');
+
+    if (editingPatient) {
+      const result = await handleUpdatePatient(editingPatient.id, patientData);
+      setIsSavingPatient(false);
+      if (result.ok) {
+        setShowForm(false);
+        setEditingPatient(null);
+        setPatientsError('');
+      } else {
+        setPatientSaveError(result.error);
+      }
+      return;
+    }
+
     try {
       const newPatient = {
         id: getNextPatientId(patients),
@@ -276,9 +314,12 @@ const App = () => {
       setCurrentPage(1);
 
       setPatientsError('');
-      handleCloseForm();
+      setShowForm(false);
+      setEditingPatient(null);
     } catch (err) {
-      setPatientsError(getErrorMessage(err, 'Failed to save patient.'));
+      setPatientSaveError(getErrorMessage(err, 'Failed to save patient.'));
+    } finally {
+      setIsSavingPatient(false);
     }
   };
 
@@ -400,6 +441,7 @@ const App = () => {
       return {
         ...appt,
         patientName: patient ? patient.name : 'Unknown Patient',
+        patientContact: patient ? patient.contact : '',
         doctorName: doctor ? doctor.name : 'Unknown Doctor',
         doctorSpecialization: doctor ? doctor.specialization : '',
       };
@@ -536,7 +578,7 @@ const App = () => {
                   <button
                     type='button'
                     className='btn-primary'
-                    onClick={() => setShowForm(true)}
+                    onClick={handleOpenAddPatient}
                   >
                     + Add Patient
                   </button>
@@ -545,11 +587,21 @@ const App = () => {
 
               {showForm && (
                 <PatientForm
+                  key={editingPatient ? editingPatient.id : 'new'}
                   patients={patients}
+                  editingPatient={editingPatient}
+                  isSaving={isSavingPatient}
+                  saveError={patientSaveError}
                   onSavePatient={handleSavePatient}
                   onCancel={handleCloseForm}
                 />
               )}
+
+              <PatientDetailsModal
+                key={viewingPatient ? viewingPatient.id : 'patient-details-none'}
+                patient={viewingPatient}
+                onClose={() => setViewingPatient(null)}
+              />
 
               {deletingPatient && (
                 <DeleteModal
@@ -632,6 +684,8 @@ const App = () => {
               {!patientsLoading && !patientsError && (
                 <>
                   <PatientTable
+                    onView={setViewingPatient}
+                    onEdit={handleEditPatient}
                     onDelete={handleDeleteClick}
                     patients={paginatedPatients}
                     hasActiveFilters={hasPatientFilters}
@@ -675,7 +729,6 @@ const App = () => {
                 <PatientDetails
                   patients={patients}
                   patientsLoading={patientsLoading}
-                  onUpdatePatient={handleUpdatePatient}
                 />
               }
             />
