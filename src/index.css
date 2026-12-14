@@ -209,8 +209,8 @@ body {
 }
 
 .patient-table th {
-  background-color: #f8fafc;
-  color: #131b46;
+  background-color: #131b46;
+  color: #f8fafc ;
   font-weight: 600;
   white-space: nowrap;
 }
