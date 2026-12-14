@@ -6,31 +6,28 @@ const Sidebar = () => {
 
   return (
     <div className='sidebar'>
-      <div className='brand-logo'>
+      <Link to='/' className='brand-logo'>
         <span className='logo-icon'>+</span>
         <span>HealthCare</span>
-      </div>
+      </Link>
       <ul>
-        <li className={path === '/' ? 'active' : ''}>
-          <Link to='/'>Dashboard</Link>
+        <li className={path === '/dashboard' ? 'active' : ''}>
+          <Link to='/dashboard'>Dashboard</Link>
         </li>
         <li className={path.startsWith('/patients') ? 'active' : ''}>
           <Link to='/patients'>Patients</Link>
         </li>
-        <li className={path === '/registration' ? 'active' : ''}>
-          <Link to='/registration'>Registration</Link>
+        <li className={path === '/doctors' ? 'active' : ''}>
+          <Link to='/doctors'>Doctors</Link>
         </li>
         <li className={path === '/registered-data' ? 'active' : ''}>
           <Link to='/registered-data'>Registered Data</Link>
         </li>
-        <li className={path === '/doctors' ? 'active' : ''}>
-          <Link to='/doctors'>Doctors</Link>
+        <li className={path === '/appointments' ? 'active' : ''}>
+          <Link to='/appointments'>Appointments</Link>
         </li>
         <li className={path === '/departments' ? 'active' : ''}>
           <Link to='/departments'>Departments</Link>
-        </li>
-        <li className={path === '/appointments' ? 'active' : ''}>
-          <Link to='/appointments'>Appointments</Link>
         </li>
       </ul>
     </div>
