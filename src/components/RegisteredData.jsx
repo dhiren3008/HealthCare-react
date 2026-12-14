@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import DeleteModal from './DeleteModal';
 import LoadingState from './LoadingState';
 
@@ -7,6 +8,9 @@ const RegisteredData = (props) => {
   const [deletingRecord, setDeletingRecord] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [addingId, setAddingId] = useState(null);
+  const [actionSuccess, setActionSuccess] = useState('');
+  const [actionError, setActionError] = useState('');
 
   const selectedRecord = props.records.find(
     (record) => record.id === selectedId
@@ -37,6 +41,30 @@ const RegisteredData = (props) => {
     setDeletingRecord(null);
   };
 
+  const handleAddPatient = async (record) => {
+    setAddingId(record.id);
+    setActionSuccess('');
+    setActionError('');
+
+    const result = await props.onAddToPatients(record);
+    setAddingId(null);
+
+    if (!result || result.ok === false) {
+      setActionError(
+        (result && result.error) || 'Failed to add patient from registration.'
+      );
+      return;
+    }
+
+    if (selectedId === record.id) {
+      setSelectedId(null);
+    }
+
+    setActionSuccess(
+      `Added ${result.patient.name} to Patients with ID ${result.patient.id}.`
+    );
+  };
+
   return (
     <div className='panel'>
       <div className='panel-header'>
@@ -44,6 +72,31 @@ const RegisteredData = (props) => {
           Registered Patients ({props.loading ? '...' : props.records.length})
         </h2>
       </div>
+
+      {actionSuccess && (
+        <div className='success-banner' role='status'>
+          <span>{actionSuccess}</span>
+          <div className='success-banner-actions'>
+            <Link to='/patients' className='success-banner-link'>
+              View Patients
+            </Link>
+            <button
+              type='button'
+              className='success-banner-close'
+              onClick={() => setActionSuccess('')}
+              aria-label='Dismiss message'
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+      )}
+
+      {actionError && (
+        <p className='form-error' role='alert'>
+          {actionError}
+        </p>
+      )}
 
       {props.loading && <LoadingState message='Loading registered patients...' />}
 
@@ -97,7 +150,19 @@ const RegisteredData = (props) => {
                       <div className='action-buttons'>
                         <button
                           type='button'
+                          className='btn-add'
+                          disabled={addingId === record.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAddPatient(record);
+                          }}
+                        >
+                          {addingId === record.id ? 'Adding...' : 'Add'}
+                        </button>
+                        <button
+                          type='button'
                           className='btn-edit'
+                          disabled={addingId === record.id}
                           onClick={(e) => {
                             e.stopPropagation();
                             props.onEdit(record);
@@ -108,6 +173,7 @@ const RegisteredData = (props) => {
                         <button
                           type='button'
                           className='btn-delete'
+                          disabled={addingId === record.id}
                           onClick={(e) => {
                             e.stopPropagation();
                             setDeleteError('');
@@ -238,7 +304,18 @@ const RegisteredData = (props) => {
             <div className='form-actions'>
               <button
                 type='button'
+                className='btn-add'
+                disabled={addingId === selectedRecord.id}
+                onClick={() => handleAddPatient(selectedRecord)}
+              >
+                {addingId === selectedRecord.id
+                  ? 'Adding...'
+                  : 'Add to Patients'}
+              </button>
+              <button
+                type='button'
                 className='btn-edit'
+                disabled={addingId === selectedRecord.id}
                 onClick={() => {
                   const recordToEdit = selectedRecord;
                   setSelectedId(null);

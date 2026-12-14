@@ -234,6 +234,46 @@
       "allergies": "",
       "medications": "",
       "history": ""
+    },
+    {
+      "id": "P024",
+      "name": "Dhrien",
+      "dob": "2004-08-30",
+      "age": 22,
+      "gender": "Male",
+      "contact": "6698582223",
+      "email": "dhir@gmail.com",
+      "address": "asdoknasoidnad",
+      "registrationDate": "2026-12-14",
+      "status": "Active",
+      "bloodGroup": "A-",
+      "conditions": "sadasd",
+      "allergies": "asdasd",
+      "medications": "asdasd",
+      "history": "asdasd",
+      "emergencyName": "sdsdvcxv",
+      "emergencyRelation": "Friend",
+      "emergencyMobile": "6654894561"
+    },
+    {
+      "id": "P025",
+      "name": "REsx",
+      "dob": "2003-10-08",
+      "age": 23,
+      "gender": "Male",
+      "contact": "9434679312",
+      "email": "rexc@gmail.com",
+      "address": "asdijbad",
+      "registrationDate": "2026-12-14",
+      "status": "Active",
+      "bloodGroup": "A-",
+      "conditions": "ed",
+      "allergies": "sdad",
+      "medications": "dddee",
+      "history": "eeefeff",
+      "emergencyName": "dsfsdfsdf",
+      "emergencyRelation": "Sibling",
+      "emergencyMobile": "8853453355"
     }
   ],
   "doctors": [
@@ -651,24 +691,5 @@
       "notes": ""
     }
   ],
-  "registrations": [
-    {
-      "id": "R001",
-      "fullName": "Dhrien",
-      "dob": "2004-08-30",
-      "age": "22",
-      "gender": "Male",
-      "mobile": "6698582223",
-      "email": "dhir@gmail.com",
-      "address": "asdoknasoidnad",
-      "bloodGroup": "A-",
-      "conditions": "sadasd",
-      "allergies": "asdasd",
-      "medications": "asdasd",
-      "history": "asdasd",
-      "emergencyName": "sdsdvcxv",
-      "emergencyRelation": "Friend",
-      "emergencyMobile": "6654894561"
-    }
-  ]
+  "registrations": []
 }

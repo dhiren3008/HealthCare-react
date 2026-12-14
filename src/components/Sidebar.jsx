@@ -14,14 +14,14 @@ const Sidebar = () => {
         <li className={path === '/dashboard' ? 'active' : ''}>
           <Link to='/dashboard'>Dashboard</Link>
         </li>
+        <li className={path === '/registered-data' ? 'active' : ''}>
+          <Link to='/registered-data'>Registered Data</Link>
+        </li>
         <li className={path.startsWith('/patients') ? 'active' : ''}>
           <Link to='/patients'>Patients</Link>
         </li>
         <li className={path === '/doctors' ? 'active' : ''}>
           <Link to='/doctors'>Doctors</Link>
-        </li>
-        <li className={path === '/registered-data' ? 'active' : ''}>
-          <Link to='/registered-data'>Registered Data</Link>
         </li>
         <li className={path === '/appointments' ? 'active' : ''}>
           <Link to='/appointments'>Appointments</Link>

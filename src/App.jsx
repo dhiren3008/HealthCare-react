@@ -539,6 +539,73 @@ const App = () => {
     }
   };
 
+  const handleAddRegistrationToPatients = async (record) => {
+    const trimmedContact = String(record.mobile || '').trim();
+    const duplicatePatient = patients.find(
+      (patient) => patient.contact === trimmedContact
+    );
+
+    if (duplicatePatient) {
+      return {
+        ok: false,
+        error: `A patient with mobile number ${trimmedContact} already exists (${duplicatePatient.name}, ${duplicatePatient.id}).`,
+      };
+    }
+
+    const todayDate = new Date().toLocaleDateString('en-CA');
+    const newPatient = {
+      id: getNextPatientId(patients),
+      name: String(record.fullName || '').trim(),
+      dob: record.dob || '',
+      age: Number(record.age),
+      gender: record.gender || '',
+      contact: trimmedContact,
+      email: String(record.email || '').trim(),
+      address: String(record.address || '').trim(),
+      registrationDate: todayDate,
+      status: 'Active',
+      bloodGroup: record.bloodGroup || '',
+      conditions: String(record.conditions || '').trim(),
+      allergies: String(record.allergies || '').trim(),
+      medications: String(record.medications || '').trim(),
+      history: String(record.history || '').trim(),
+      emergencyName: String(record.emergencyName || '').trim(),
+      emergencyRelation: record.emergencyRelation || '',
+      emergencyMobile: String(record.emergencyMobile || '').trim(),
+    };
+
+    let savedPatient = null;
+
+    try {
+      const response = await apiClient.post('/patients', newPatient);
+      savedPatient = response.data;
+      setPatients((prev) => [savedPatient, ...prev]);
+      setCurrentPage(1);
+    } catch (err) {
+      return {
+        ok: false,
+        error: getErrorMessage(err, 'Failed to add patient from registration.'),
+      };
+    }
+
+    try {
+      await apiClient.delete(`/registrations/${record.id}`);
+      setRegisteredPatients((prev) =>
+        prev.filter((item) => item.id !== record.id)
+      );
+    } catch (err) {
+      return {
+        ok: false,
+        error: getErrorMessage(
+          err,
+          `Added ${savedPatient.name} (${savedPatient.id}) to Patients, but failed to remove the registration row.`
+        ),
+      };
+    }
+
+    return { ok: true, patient: savedPatient };
+  };
+
   const today = new Date().toLocaleDateString('en-CA');
   const enrichedAppointments = appointments
     .map((appt) => {
@@ -859,6 +926,7 @@ const App = () => {
                   loading={registrationsLoading}
                   error={registrationsError}
                   onRetry={() => setRegistrationsRefreshKey((k) => k + 1)}
+                  onAddToPatients={handleAddRegistrationToPatients}
                   onEdit={handleEditRegistration}
                   onDelete={handleDeleteRegistration}
                 />

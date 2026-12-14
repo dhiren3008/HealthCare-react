@@ -68,47 +68,69 @@ const PatientDetailsModal = ({ patient, onClose }) => {
 
         <div className='submitted-card'>
           {activeTab === 'Overview' && (
-            <div className='submitted-section'>
-              <h4>Personal Information</h4>
-              <div className='submitted-grid'>
-                <div className='submitted-item'>
-                  <p>Full Name</p>
-                  <span>{patient.name}</span>
-                </div>
-                <div className='submitted-item'>
-                  <p>Date of Birth</p>
-                  <span>{patient.dob || 'Not provided'}</span>
-                </div>
-                <div className='submitted-item'>
-                  <p>Age</p>
-                  <span>{patient.age}</span>
-                </div>
-                <div className='submitted-item'>
-                  <p>Gender</p>
-                  <span>{patient.gender}</span>
-                </div>
-                <div className='submitted-item'>
-                  <p>Mobile Number</p>
-                  <span>{patient.contact}</span>
-                </div>
-                <div className='submitted-item'>
-                  <p>Email Address</p>
-                  <span>{patient.email || 'Not provided'}</span>
-                </div>
-                <div className='submitted-item'>
-                  <p>Registration Date</p>
-                  <span>{patient.registrationDate}</span>
-                </div>
-                <div className='submitted-item'>
-                  <p>Status</p>
-                  <span>{patient.status}</span>
-                </div>
-                <div className='submitted-item full-width'>
-                  <p>Address</p>
-                  <span>{patient.address || 'Not provided'}</span>
+            <>
+              <div className='submitted-section'>
+                <h4>Personal Information</h4>
+                <div className='submitted-grid'>
+                  <div className='submitted-item'>
+                    <p>Full Name</p>
+                    <span>{patient.name}</span>
+                  </div>
+                  <div className='submitted-item'>
+                    <p>Date of Birth</p>
+                    <span>{patient.dob || 'Not provided'}</span>
+                  </div>
+                  <div className='submitted-item'>
+                    <p>Age</p>
+                    <span>{patient.age}</span>
+                  </div>
+                  <div className='submitted-item'>
+                    <p>Gender</p>
+                    <span>{patient.gender}</span>
+                  </div>
+                  <div className='submitted-item'>
+                    <p>Mobile Number</p>
+                    <span>{patient.contact}</span>
+                  </div>
+                  <div className='submitted-item'>
+                    <p>Email Address</p>
+                    <span>{patient.email || 'Not provided'}</span>
+                  </div>
+                  <div className='submitted-item'>
+                    <p>Registration Date</p>
+                    <span>{patient.registrationDate}</span>
+                  </div>
+                  <div className='submitted-item'>
+                    <p>Status</p>
+                    <span>{patient.status}</span>
+                  </div>
+                  <div className='submitted-item full-width'>
+                    <p>Address</p>
+                    <span>{patient.address || 'Not provided'}</span>
+                  </div>
                 </div>
               </div>
-            </div>
+
+              {(patient.emergencyName || patient.emergencyMobile) && (
+                <div className='submitted-section'>
+                  <h4>Emergency Contact</h4>
+                  <div className='submitted-grid'>
+                    <div className='submitted-item'>
+                      <p>Contact Person</p>
+                      <span>{patient.emergencyName || 'Not provided'}</span>
+                    </div>
+                    <div className='submitted-item'>
+                      <p>Relationship</p>
+                      <span>{patient.emergencyRelation || 'Not provided'}</span>
+                    </div>
+                    <div className='submitted-item full-width'>
+                      <p>Emergency Mobile</p>
+                      <span>{patient.emergencyMobile || 'Not provided'}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           {activeTab === 'Medical History' && (

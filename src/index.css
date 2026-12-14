@@ -357,6 +357,63 @@ body {
   background-color: rgba(229, 190, 50, 0.6);
 }
 
+.btn-add {
+  padding: 6px 12px;
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.btn-add:hover {
+  background-color: #bbf7d0;
+}
+
+.success-banner {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background-color: #dcfce7;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  color: #166534;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.success-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.success-banner-link {
+  color: #131b46;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.success-banner-link:hover {
+  text-decoration: underline;
+}
+
+.success-banner-close {
+  background: none;
+  border: none;
+  color: #166534;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
 .btn-view {
   padding: 6px 12px;
   background-color: #e0f2fe;
@@ -1226,6 +1283,7 @@ body {
 .btn-secondary:disabled,
 .btn-danger:disabled,
 .btn-view:disabled,
+.btn-add:disabled,
 .btn-edit:disabled,
 .btn-delete:disabled,
 .btn-whatsapp:disabled {
