@@ -221,6 +221,10 @@ body {
   background-color: rgba(103, 144, 181, 0.08);
 }
 
+.clickable-row {
+  cursor: pointer;
+}
+
 .empty-state {
   text-align: center;
   padding: 40px 16px;
@@ -382,6 +386,25 @@ body {
 
 .btn-delete:hover {
   background-color: #fecaca;
+}
+
+.btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  background-color: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-whatsapp:hover {
+  background-color: #bbf7d0;
 }
 
 /* Patient Form Modal */
@@ -860,6 +883,7 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
+  cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
@@ -1199,8 +1223,10 @@ body {
 .btn-primary:disabled,
 .btn-secondary:disabled,
 .btn-danger:disabled,
+.btn-view:disabled,
 .btn-edit:disabled,
-.btn-delete:disabled {
+.btn-delete:disabled,
+.btn-whatsapp:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
