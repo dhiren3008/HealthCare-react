@@ -74,13 +74,6 @@ const AppointmentDetailsModal = (props) => {
           <button
             type='button'
             className='btn-primary'
-            onClick={() => props.onEdit(appointment)}
-          >
-            Edit Appointment
-          </button>
-          <button
-            type='button'
-            className='btn-secondary'
             onClick={props.onClose}
           >
             Close

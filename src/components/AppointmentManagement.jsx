@@ -1,10 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AppointmentDetailsModal from './AppointmentDetailsModal';
 import AppointmentForm from './AppointmentForm';
 import DeleteModal from './DeleteModal';
 import LoadingState from './LoadingState';
+import Pagination from './Pagination';
+import WhatsAppIcon from './WhatsAppIcon';
+import { paginateItems } from '../utils/pagination';
+import { openAppointmentWhatsApp } from '../utils/whatsapp';
+
+const APPOINTMENTS_PER_PAGE = 6;
 
 const AppointmentManagement = (props) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const initialDoctorIdFromNav = location.state?.doctorId || '';
+
   const appointments = props.appointments || [];
   const patients = props.patients || [];
   const doctors = props.doctors || [];
@@ -14,8 +25,12 @@ const AppointmentManagement = (props) => {
   const [doctorFilter, setDoctorFilter] = useState('All');
   const [dateFilter, setDateFilter] = useState('');
   const [sortBy, setSortBy] = useState('date-asc');
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(Boolean(initialDoctorIdFromNav));
+  const [preselectedDoctorId, setPreselectedDoctorId] = useState(
+    initialDoctorIdFromNav
+  );
   const [editingAppointment, setEditingAppointment] = useState(null);
   const [viewingAppointment, setViewingAppointment] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -26,6 +41,12 @@ const AppointmentManagement = (props) => {
   const [deleteError, setDeleteError] = useState('');
   const [updatingId, setUpdatingId] = useState(null);
   const [actionError, setActionError] = useState('');
+
+  useEffect(() => {
+    if (initialDoctorIdFromNav) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [initialDoctorIdFromNav, location.pathname, navigate]);
 
   const query = searchText.trim().toLowerCase();
 
@@ -59,6 +80,12 @@ const AppointmentManagement = (props) => {
       ? [...filteredAppointments].reverse()
       : filteredAppointments;
 
+  const {
+    paginatedItems: paginatedAppointments,
+    safePage,
+    totalPages,
+  } = paginateItems(sortedAppointments, currentPage, APPOINTMENTS_PER_PAGE);
+
   const hasActiveFilters =
     searchText ||
     statusFilter !== 'All' ||
@@ -67,6 +94,7 @@ const AppointmentManagement = (props) => {
 
   const handleOpenAdd = () => {
     setEditingAppointment(null);
+    setPreselectedDoctorId('');
     setSaveError('');
     setShowForm(true);
   };
@@ -74,6 +102,7 @@ const AppointmentManagement = (props) => {
   const handleOpenEdit = (appointment) => {
     setViewingAppointment(null);
     setEditingAppointment(appointment);
+    setPreselectedDoctorId('');
     setSaveError('');
     setShowForm(true);
   };
@@ -81,6 +110,7 @@ const AppointmentManagement = (props) => {
   const handleCloseForm = () => {
     setShowForm(false);
     setEditingAppointment(null);
+    setPreselectedDoctorId('');
     setSaveError('');
   };
 
@@ -141,6 +171,7 @@ const AppointmentManagement = (props) => {
     setDoctorFilter('All');
     setDateFilter('');
     setSortBy('date-asc');
+    setCurrentPage(1);
   };
 
   return (
@@ -162,11 +193,16 @@ const AppointmentManagement = (props) => {
 
       {showForm && (
         <AppointmentForm
-          key={editingAppointment ? editingAppointment.id : 'new'}
+          key={
+            editingAppointment
+              ? editingAppointment.id
+              : preselectedDoctorId || 'new'
+          }
           appointments={appointments}
           patients={patients}
           doctors={doctors}
           editingAppointment={editingAppointment}
+          initialDoctorId={preselectedDoctorId}
           isSaving={isSaving}
           saveError={saveError}
           onSaveAppointment={handleSave}
@@ -203,12 +239,18 @@ const AppointmentManagement = (props) => {
           className='search-input'
           placeholder='Search patient, doctor, ID, or reason...'
           value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
+          onChange={(e) => {
+            setSearchText(e.target.value);
+            setCurrentPage(1);
+          }}
         />
         <select
           className='filter-select'
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setCurrentPage(1);
+          }}
           aria-label='Filter by status'
         >
           <option value='All'>All Statuses</option>
@@ -219,7 +261,10 @@ const AppointmentManagement = (props) => {
         <select
           className='filter-select'
           value={doctorFilter}
-          onChange={(e) => setDoctorFilter(e.target.value)}
+          onChange={(e) => {
+            setDoctorFilter(e.target.value);
+            setCurrentPage(1);
+          }}
           aria-label='Filter by doctor'
         >
           <option value='All'>All Doctors</option>
@@ -233,13 +278,19 @@ const AppointmentManagement = (props) => {
           type='date'
           className='filter-select'
           value={dateFilter}
-          onChange={(e) => setDateFilter(e.target.value)}
+          onChange={(e) => {
+            setDateFilter(e.target.value);
+            setCurrentPage(1);
+          }}
           aria-label='Filter by date'
         />
         <select
           className='filter-select'
           value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
+          onChange={(e) => {
+            setSortBy(e.target.value);
+            setCurrentPage(1);
+          }}
           aria-label='Sort appointments'
         >
           <option value='date-asc'>Earliest First</option>
@@ -285,23 +336,28 @@ const AppointmentManagement = (props) => {
       )}
 
       {!props.loading && !props.error && sortedAppointments.length > 0 && (
-        <div className='table-wrapper'>
-          <table className='patient-table'>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Patient</th>
-                <th>Doctor</th>
-                <th>Date & Time</th>
-                <th>Type</th>
-                <th>Reason</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sortedAppointments.map((appt) => (
-                <tr key={appt.id}>
+        <>
+          <div className='table-wrapper'>
+            <table className='patient-table'>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Patient</th>
+                  <th>Doctor</th>
+                  <th>Date & Time</th>
+                  <th>Type</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedAppointments.map((appt) => (
+                <tr
+                  key={appt.id}
+                  className='clickable-row'
+                  onClick={() => setViewingAppointment(appt)}
+                >
                   <td>{appt.id}</td>
                   <td>{appt.patientName}</td>
                   <td>{appt.doctorName}</td>
@@ -318,6 +374,7 @@ const AppointmentManagement = (props) => {
                         updatingId === appt.id || appt.status === 'Cancelled'
                       }
                       aria-label={`Status for ${appt.id}`}
+                      onClick={(e) => e.stopPropagation()}
                       onChange={(e) =>
                         handleStatusChange(appt.id, e.target.value)
                       }
@@ -331,35 +388,52 @@ const AppointmentManagement = (props) => {
                     <div className='action-buttons'>
                       <button
                         type='button'
-                        className='btn-view'
-                        onClick={() => setViewingAppointment(appt)}
-                      >
-                        View
-                      </button>
-                      <button
-                        type='button'
                         className='btn-edit'
-                        onClick={() => handleOpenEdit(appt)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleOpenEdit(appt);
+                        }}
                       >
                         Edit
                       </button>
                       <button
                         type='button'
                         className='btn-delete'
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation();
                           setDeleteError('');
                           setDeleteTarget(appt);
                         }}
                       >
                         Delete
                       </button>
+                      <button
+                        type='button'
+                        className='btn-whatsapp'
+                        disabled={!appt.patientContact}
+                        aria-label={`Send appointment status to ${appt.patientName} on WhatsApp`}
+                        title='Send status on WhatsApp'
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openAppointmentWhatsApp(appt);
+                        }}
+                      >
+                        <WhatsAppIcon />
+                      </button>
                     </div>
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
-        </div>
+              </tbody>
+            </table>
+          </div>
+
+          <Pagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        </>
       )}
     </div>
   );

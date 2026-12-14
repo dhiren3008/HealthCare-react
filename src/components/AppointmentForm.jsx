@@ -4,6 +4,8 @@ import FormSelect from './FormSelect';
 import FormTextarea from './FormTextarea';
 
 const TIME_SLOTS = [
+  '08:00 AM',
+  '08:30 AM',
   '09:00 AM',
   '09:30 AM',
   '10:00 AM',
@@ -25,6 +27,72 @@ const TIME_SLOTS = [
   '06:00 PM',
 ];
 
+const DAYS_IN_ORDER = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const toMinutes = (timeStr) => {
+  const parts = String(timeStr || '').trim().split(' ');
+  if (parts.length !== 2) {
+    return 0;
+  }
+
+  const [clock, period] = parts;
+  const [hourText, minuteText] = clock.split(':');
+  let hours = Number(hourText);
+  const minutes = Number(minuteText);
+
+  if (period.toUpperCase() === 'PM' && hours !== 12) {
+    hours += 12;
+  }
+  if (period.toUpperCase() === 'AM' && hours === 12) {
+    hours = 0;
+  }
+
+  return hours * 60 + minutes;
+};
+
+const isDayInRange = (dayIndex, fromDay, toDay) => {
+  const fromIdx = DAYS_IN_ORDER.indexOf(fromDay);
+  const toIdx = DAYS_IN_ORDER.indexOf(toDay);
+
+  if (fromIdx === -1 || toIdx === -1) {
+    return true;
+  }
+  if (fromIdx <= toIdx) {
+    return dayIndex >= fromIdx && dayIndex <= toIdx;
+  }
+  // Handles ranges like "Tue - Sun" where Sunday (0) wraps around
+  return dayIndex >= fromIdx || dayIndex <= toIdx;
+};
+
+const getDoctorSlotsForDate = (doctor, dateStr) => {
+  if (!doctor || !doctor.timings || !doctor.timings.includes(', ')) {
+    return TIME_SLOTS;
+  }
+
+  const [daysPart, hoursPart] = doctor.timings.split(', ');
+  const [fromDay, toDay] = (daysPart || '').split(' - ');
+  const [startStr, endStr] = (hoursPart || '').split(' - ');
+
+  if (dateStr) {
+    const dayIndex = new Date(dateStr + 'T00:00:00').getDay();
+    if (!isDayInRange(dayIndex, fromDay, toDay)) {
+      return [];
+    }
+  }
+
+  const startMinutes = toMinutes(startStr);
+  const endMinutes = toMinutes(endStr);
+
+  if (!startMinutes || !endMinutes) {
+    return TIME_SLOTS;
+  }
+
+  return TIME_SLOTS.filter((slot) => {
+    const slotMinutes = toMinutes(slot);
+    return slotMinutes >= startMinutes && slotMinutes < endMinutes;
+  });
+};
+
 const APPOINTMENT_TYPES = ['In-Person', 'Follow-up', 'Checkup', 'Emergency'];
 const APPOINTMENT_STATUSES = ['Scheduled', 'Completed', 'Cancelled'];
 
@@ -33,7 +101,7 @@ const AppointmentForm = (props) => {
   const today = new Date().toLocaleDateString('en-CA');
 
   const [patientId, setPatientId] = useState(editing ? editing.patientId : '');
-  const [doctorId, setDoctorId] = useState(editing ? editing.doctorId : '');
+  const [doctorId, setDoctorId] = useState(editing ? editing.doctorId : props.initialDoctorId || '');
   const [date, setDate] = useState(editing ? editing.date : today);
   const [time, setTime] = useState(editing ? editing.time : '');
   const [type, setType] = useState(editing ? editing.type : 'In-Person');
@@ -47,6 +115,12 @@ const AppointmentForm = (props) => {
   const appointments = props.appointments || [];
 
   const selectedDoctor = doctors.find((doc) => doc.id === doctorId);
+  const availableSlots = selectedDoctor
+    ? getDoctorSlotsForDate(selectedDoctor, date)
+    : TIME_SLOTS;
+  const doctorOffOnDate = Boolean(
+    selectedDoctor && date && availableSlots.length === 0
+  );
 
   const clearError = (field) => {
     setErrors((prev) => {
@@ -92,20 +166,24 @@ const AppointmentForm = (props) => {
       newErrors.doctorId = 'Please select a doctor.';
     } else if (
       selectedDoctor &&
-      selectedDoctor.availability === 'On Leave' &&
+      selectedDoctor.availability !== 'Available' &&
       (!editing || editing.doctorId !== doctorId)
     ) {
-      newErrors.doctorId = 'Selected doctor is currently On Leave.';
+      newErrors.doctorId = `Selected doctor is currently ${selectedDoctor.availability}.`;
     }
 
     if (!date) {
       newErrors.date = 'Appointment date is required.';
     } else if (!editing && date < today) {
       newErrors.date = 'Appointment date cannot be in the past.';
+    } else if (doctorOffOnDate) {
+      newErrors.date = `${selectedDoctor.name} does not work on this day (${selectedDoctor.timings}).`;
     }
 
     if (!time) {
       newErrors.time = 'Please select a time slot.';
+    } else if (selectedDoctor && !availableSlots.includes(time)) {
+      newErrors.time = 'Selected time is outside this doctor’s working hours.';
     } else if (status !== 'Cancelled' && isSlotBooked(time)) {
       newErrors.time = 'This slot is already booked for the selected doctor.';
     }
@@ -116,6 +194,10 @@ const AppointmentForm = (props) => {
 
     if (!trimmedReason) {
       newErrors.reason = 'Reason for visit is required.';
+    } else if (trimmedReason.length < 3) {
+      newErrors.reason = 'Reason must be at least 3 characters.';
+    } else if (!/^[A-Za-z\s.,'-]+$/.test(trimmedReason) || !/[A-Za-z]/.test(trimmedReason)) {
+      newErrors.reason = 'Reason can only contain letters, not numbers.';
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -158,9 +240,16 @@ const AppointmentForm = (props) => {
           </p>
         )}
 
-        {selectedDoctor && selectedDoctor.availability === 'Busy' && (
+        {doctorOffOnDate && (
           <p className='inactive-notice'>
-            Note: {selectedDoctor.name} is currently marked as Busy.
+            {selectedDoctor.name} is not available on this date. Working hours:{' '}
+            {selectedDoctor.timings}.
+          </p>
+        )}
+
+        {selectedDoctor && !doctorOffOnDate && selectedDoctor.timings && (
+          <p className='inactive-notice'>
+            Doctor schedule: {selectedDoctor.timings}
           </p>
         )}
 
@@ -200,21 +289,21 @@ const AppointmentForm = (props) => {
               className={errors.doctorId ? 'input-error' : ''}
               onChange={(e) => {
                 setDoctorId(e.target.value);
+                setTime('');
                 clearError('doctorId');
+                clearError('date');
                 clearError('time');
               }}
             >
               <option value=''>Select Doctor...</option>
               {doctors.map((doctor) => {
-                const isOnLeave =
-                  doctor.availability === 'On Leave' &&
-                  (!editing || editing.doctorId !== doctor.id);
-
+                const isUnavailable =
+                  doctor.availability !== 'Available' && (!editing || editing.doctorId !== doctor.id);
                 return (
                   <option
                     key={doctor.id}
                     value={doctor.id}
-                    disabled={isOnLeave}
+                    disabled={isUnavailable}
                   >
                     {doctor.name} - {doctor.specialization} (
                     {doctor.availability})
@@ -222,9 +311,7 @@ const AppointmentForm = (props) => {
                 );
               })}
             </select>
-            {errors.doctorId && (
-              <p className='field-error'>{errors.doctorId}</p>
-            )}
+            {errors.doctorId && (<p className='field-error'>{errors.doctorId}</p>)}
           </div>
 
           <div className='form-group'>
@@ -239,6 +326,7 @@ const AppointmentForm = (props) => {
               className={errors.date ? 'input-error' : ''}
               onChange={(e) => {
                 setDate(e.target.value);
+                setTime('');
                 clearError('date');
                 clearError('time');
               }}
@@ -250,25 +338,30 @@ const AppointmentForm = (props) => {
             <label>
               Time Slot<span>*</span>
             </label>
-            <select
-              name='time'
-              value={time}
-              className={errors.time ? 'input-error' : ''}
-              onChange={(e) => {
-                setTime(e.target.value);
-                clearError('time');
-              }}
-            >
-              <option value=''>Select Time Slot...</option>
-              {TIME_SLOTS.map((slot) => {
-                const booked = isSlotBooked(slot);
-                return (
-                  <option key={slot} value={slot} disabled={booked}>
-                    {booked ? `${slot} (Booked)` : slot}
-                  </option>
-                );
-              })}
-            </select>
+              <select
+                name='time'
+                value={time}
+                disabled={doctorOffOnDate}
+                className={errors.time ? 'input-error' : ''}
+                onChange={(e) => {
+                  setTime(e.target.value);
+                  clearError('time');
+                }}
+              >
+                <option value=''>
+                  {doctorOffOnDate
+                    ? 'No slots on this day'
+                    : 'Select Time Slot...'}
+                </option>
+                {availableSlots.map((slot) => {
+                  const booked = isSlotBooked(slot);
+                  return (
+                    <option key={slot} value={slot} disabled={booked}>
+                      {booked ? `${slot} (Booked)` : slot}
+                    </option>
+                  );
+                })}
+              </select>
             {errors.time && <p className='field-error'>{errors.time}</p>}
           </div>
 
@@ -306,7 +399,11 @@ const AppointmentForm = (props) => {
           value={reason}
           error={errors.reason}
           onChange={(e) => {
-            setReason(e.target.value);
+            const val = e.target.value;
+            if (!/^[A-Za-z\s.,'-]*$/.test(val)) {
+              return;
+            }
+            setReason(val);
             clearError('reason');
           }}
         />
