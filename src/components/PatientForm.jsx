@@ -29,29 +29,34 @@ const calculateAge = (dob) => {
 };
 
 const PatientForm = (props) => {
+  const editing = props.editingPatient;
   const today = new Date().toLocaleDateString('en-CA');
 
   const [formData, setFormData] = useState({
-    name: '',
-    dob: '',
-    age: '',
-    gender: 'Male',
-    contact: '',
-    email: '',
-    address: '',
-    registrationDate: today,
-    status: 'Active',
-    bloodGroup: '',
-    conditions: '',
-    allergies: '',
-    medications: '',
-    history: '',
+    name: editing ? editing.name || '' : '',
+    dob: editing ? editing.dob || '' : '',
+    age: editing && editing.age !== undefined ? String(editing.age) : '',
+    gender: editing ? editing.gender || 'Male' : 'Male',
+    contact: editing ? editing.contact || '' : '',
+    email: editing ? editing.email || '' : '',
+    address: editing ? editing.address || '' : '',
+    registrationDate: editing ? editing.registrationDate || today : today,
+    status: editing ? editing.status || 'Active' : 'Active',
+    bloodGroup: editing ? editing.bloodGroup || '' : '',
+    conditions: editing ? editing.conditions || '' : '',
+    allergies: editing ? editing.allergies || '' : '',
+    medications: editing ? editing.medications || '' : '',
+    history: editing ? editing.history || '' : '',
   });
   const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
     const name = e.target.name;
     const value = e.target.value;
+
+    if (name === 'name' && !/^[A-Za-z\s.'-]*$/.test(value)) {
+      return;
+    }
 
     if (name === 'contact' && !/^\d{0,10}$/.test(value)) {
       return;
@@ -136,7 +141,11 @@ const PatientForm = (props) => {
     } else if (!/^[6-9]\d{9}$/.test(trimmedContact)) {
       newErrors.contact = 'Mobile number must be 10 digits starting with 6-9.';
     } else if (
-      (props.patients || []).some((patient) => patient.contact === trimmedContact)
+      (props.patients || []).some(
+        (patient) =>
+          patient.contact === trimmedContact &&
+          (!editing || patient.id !== editing.id)
+      )
     ) {
       newErrors.contact = 'A patient with this mobile number already exists.';
     }
@@ -149,9 +158,9 @@ const PatientForm = (props) => {
 
     if (!formData.registrationDate) {
       newErrors.registrationDate = 'Registration date is required.';
-    } else if (formData.registrationDate < today) {
+    } else if (!editing && formData.registrationDate < today) {
       newErrors.registrationDate = 'Registration date cannot be in the past.';
-    } else if (formData.registrationDate > today) {
+    } else if (!editing && formData.registrationDate > today) {
       newErrors.registrationDate = 'Registration date cannot be in the future.';
     }
 
@@ -207,7 +216,13 @@ const PatientForm = (props) => {
         role='dialog'
         aria-modal='true'
       >
-        <h3>Add New Patient</h3>
+        <h3>{editing ? 'Edit Patient' : 'Add New Patient'}</h3>
+
+        {props.saveError && (
+          <p className='form-error' role='alert'>
+            {props.saveError}
+          </p>
+        )}
         
         <div className='form-section'>
           <div className='wizard-header'>
@@ -281,8 +296,9 @@ const PatientForm = (props) => {
               label='Registration Date'
               name='registrationDate'
               type='date'
-              min={today}
-              max={today}
+              min={editing ? undefined : today}
+              max={editing ? undefined : today}
+              readOnly={Boolean(editing)}
               value={formData.registrationDate}
               onChange={handleChange}
               error={errors.registrationDate}
@@ -367,12 +383,21 @@ const PatientForm = (props) => {
         </div>
 
         <div className='form-actions'>
-          <button type='submit' className='btn-primary'>
-            Save Patient
+          <button
+            type='submit'
+            className='btn-primary'
+            disabled={props.isSaving}
+          >
+            {props.isSaving
+              ? 'Saving...'
+              : editing
+                ? 'Save Changes'
+                : 'Save Patient'}
           </button>
           <button
             type='button'
             className='btn-secondary'
+            disabled={props.isSaving}
             onClick={props.onCancel}
           >
             Cancel
