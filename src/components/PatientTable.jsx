@@ -1,7 +1,7 @@
-import { useNavigate } from 'react-router-dom';
+import { openPatientWhatsApp } from '../utils/whatsapp';
+import WhatsAppIcon from './WhatsAppIcon';
 
 const PatientTable = (props) => {
-  const navigate = useNavigate();
 
   if (props.patients.length === 0) {
     return (
@@ -38,7 +38,11 @@ const PatientTable = (props) => {
         <tbody>
           {props.patients.map((patient) => {
             return (
-              <tr key={patient.id}>
+              <tr
+                key={patient.id}
+                className='clickable-row'
+                onClick={() => props.onView(patient)}
+              >
                 <td>{patient.id}</td>
                 <td>{patient.name}</td>
                 <td>{patient.age}</td>
@@ -50,17 +54,36 @@ const PatientTable = (props) => {
                   <div className='action-buttons'>
                     <button
                       type='button'
-                      className='btn-view'
-                      onClick={() => navigate('/patients/' + patient.id)}
+                      className='btn-edit'
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        props.onEdit(patient);
+                      }}
                     >
-                      View Details
+                      Edit
                     </button>
                     <button
                       type='button'
                       className='btn-delete'
-                      onClick={() => props.onDelete(patient)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        props.onDelete(patient);
+                      }}
                     >
                       Delete
+                    </button>
+                    <button
+                      type='button'
+                      className='btn-whatsapp'
+                      disabled={!patient.contact}
+                      aria-label={`Message ${patient.name} on WhatsApp`}
+                      title='Message on WhatsApp'
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openPatientWhatsApp(patient);
+                      }}
+                    >
+                      <WhatsAppIcon />
                     </button>
                   </div>
                 </td>
