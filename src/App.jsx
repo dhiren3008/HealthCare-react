@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import axios from 'axios';
+import HomePage from './components/HomePage';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import StatCard from './components/StatCard';
@@ -53,6 +54,22 @@ const getNextAppointmentId = (list) => {
   return 'A' + String(maxNum + 1).padStart(3, '0');
 };
 
+const getNextRegistrationId = (list) => {
+  let maxNum = 0;
+
+  for (const record of list) {
+    const match = String(record.id).match(/^R(\d+)$/i);
+    if (match) {
+      const num = Number(match[1]);
+      if (num > maxNum) {
+        maxNum = num;
+      }
+    }
+  }
+
+  return 'R' + String(maxNum + 1).padStart(3, '0');
+};
+
 const toMinutes = (timeStr) => {
   const match = String(timeStr || '').match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!match) {
@@ -75,7 +92,6 @@ const toMinutes = (timeStr) => {
 
 const App = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const [patients, setPatients] = useState([]);
   const [patientsLoading, setPatientsLoading] = useState(true);
   const [patientsError, setPatientsError] = useState('');
@@ -98,8 +114,14 @@ const App = () => {
   const [sortBy, setSortBy] = useState('none');
   const [currentPage, setCurrentPage] = useState(1);
   const [registeredPatients, setRegisteredPatients] = useState([]);
-  const [nextRegId, setNextRegId] = useState(1);
+  const [registrationsLoading, setRegistrationsLoading] = useState(true);
+  const [registrationsError, setRegistrationsError] = useState('');
+  const [registrationsRefreshKey, setRegistrationsRefreshKey] = useState(0);
+  const [isSavingRegistration, setIsSavingRegistration] = useState(false);
+  const [registrationSaveError, setRegistrationSaveError] = useState('');
   const [editingRegistration, setEditingRegistration] = useState(null);
+  const [showRegistrationModal, setShowRegistrationModal] = useState(false);
+  const [registrationSuccess, setRegistrationSuccess] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -185,6 +207,40 @@ const App = () => {
       controller.abort();
     };
   }, [appointmentsRefreshKey]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadRegistrations = async () => {
+      setRegistrationsLoading(true);
+      setRegistrationsError('');
+      try {
+        const response = await apiClient.get('/registrations', {
+          signal: controller.signal,
+        });
+        setRegisteredPatients(
+          Array.isArray(response.data) ? response.data : []
+        );
+      } catch (err) {
+        if (axios.isCancel(err) || err?.name === 'CanceledError') {
+          return;
+        }
+        setRegistrationsError(
+          getErrorMessage(err, 'Failed to load registered patients.')
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setRegistrationsLoading(false);
+        }
+      }
+    };
+
+    loadRegistrations();
+
+    return () => {
+      controller.abort();
+    };
+  }, [registrationsRefreshKey]);
 
   const handleDoctorsLoaded = useCallback((loadedDoctors) => {
     setDoctors(loadedDoctors);
@@ -397,39 +453,90 @@ const App = () => {
     }
   };
 
-  const handleSaveRegistration = (regData) => {
+  const handleOpenRegistration = () => {
+    setEditingRegistration(null);
+    setRegistrationSuccess('');
+    setRegistrationSaveError('');
+    setShowRegistrationModal(true);
+  };
+
+  const handleCloseRegistration = () => {
+    if (isSavingRegistration) {
+      return;
+    }
+    setShowRegistrationModal(false);
+    setEditingRegistration(null);
+    setRegistrationSaveError('');
+  };
+
+  const handleSaveRegistration = async (regData) => {
+    setIsSavingRegistration(true);
+    setRegistrationSaveError('');
+
     if (editingRegistration) {
-      const updatedList = registeredPatients.map((record) => {
-        if (record.id === editingRegistration.id) {
-          return {
-            ...regData,
-            id: editingRegistration.id,
-          };
-        }
-        return record;
-      });
-      setRegisteredPatients(updatedList);
-      setEditingRegistration(null);
-    } else {
-      const formattedId = 'R' + String(nextRegId).padStart(3, '0');
-      const newRecord = {
-        ...regData,
-        id: formattedId,
-      };
-      setRegisteredPatients([newRecord, ...registeredPatients]);
-      setNextRegId(nextRegId + 1);
+      try {
+        const response = await apiClient.patch(
+          `/registrations/${editingRegistration.id}`,
+          regData
+        );
+        const updatedRecord = response.data;
+        setRegisteredPatients((prev) =>
+          prev.map((record) =>
+            record.id === editingRegistration.id ? updatedRecord : record
+          )
+        );
+        setEditingRegistration(null);
+        setShowRegistrationModal(false);
+        return { ok: true };
+      } catch (err) {
+        const message = getErrorMessage(err, 'Failed to update registration.');
+        setRegistrationSaveError(message);
+        return { ok: false, error: message };
+      } finally {
+        setIsSavingRegistration(false);
+      }
     }
 
-    navigate('/registered-data');
+    try {
+      const newRecord = {
+        id: getNextRegistrationId(registeredPatients),
+        ...regData,
+      };
+      const response = await apiClient.post('/registrations', newRecord);
+      setRegisteredPatients((prev) => [response.data, ...prev]);
+      setShowRegistrationModal(false);
+      setRegistrationSuccess(
+        `Registration submitted for ${response.data.fullName} (${response.data.id}).`
+      );
+      return { ok: true };
+    } catch (err) {
+      const message = getErrorMessage(err, 'Failed to save registration.');
+      setRegistrationSaveError(message);
+      return { ok: false, error: message };
+    } finally {
+      setIsSavingRegistration(false);
+    }
   };
 
   const handleEditRegistration = (record) => {
     setEditingRegistration(record);
-    navigate('/registration');
+    setRegistrationSaveError('');
+    setShowRegistrationModal(true);
   };
 
-  const handleCancelEditRegistration = () => {
-    setEditingRegistration(null);
+  const handleDeleteRegistration = async (recordId) => {
+    try {
+      await apiClient.delete(`/registrations/${recordId}`);
+      setRegisteredPatients((prev) =>
+        prev.filter((record) => record.id !== recordId)
+      );
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: getErrorMessage(err, 'Failed to delete registration.'),
+      };
+    }
   };
 
   const today = new Date().toLocaleDateString('en-CA');
@@ -465,15 +572,14 @@ const App = () => {
     (appt) => appt.status === 'Scheduled'
   ).length;
 
+  const isHomePage = location.pathname === '/';
+
   let headerTitle = 'Healthcare Dashboard';
   let headerSubtitle = 'Overview of patients, doctors, and appointments';
 
   if (location.pathname.startsWith('/patients')) {
     headerTitle = 'Patient Management';
     headerSubtitle = 'View, search, filter, and manage patients';
-  } else if (location.pathname === '/registration') {
-    headerTitle = 'Patient Registration';
-    headerSubtitle = 'Register a patient and record medical information';
   } else if (location.pathname === '/registered-data') {
     headerTitle = 'Registered Data';
     headerSubtitle = 'View and edit submitted patient registrations';
@@ -489,19 +595,31 @@ const App = () => {
   }
 
   useEffect(() => {
-    document.title = `${headerTitle} | HealthCare`;
-  }, [headerTitle]);
+    if (isHomePage) {
+      document.title = 'Home | HealthCare';
+    } else {
+      document.title = `${headerTitle} | HealthCare`;
+    }
+  }, [headerTitle, isHomePage]);
 
   return (
-    <div className='dashboard'>
-      <Sidebar />
-      <div className='main'>
-        <Header title={headerTitle} subtitle={headerSubtitle} />
-        <div className='content'>
-          <Routes>
-            <Route
-              path='/'
-              element={
+    <>
+      {isHomePage ? (
+        <HomePage
+          onOpenRegistration={handleOpenRegistration}
+          successMessage={registrationSuccess}
+          onDismissSuccess={() => setRegistrationSuccess('')}
+        />
+      ) : (
+        <div className='dashboard'>
+          <Sidebar />
+          <div className='main'>
+            <Header title={headerTitle} subtitle={headerSubtitle} />
+            <div className='content'>
+              <Routes>
+                <Route
+                  path='/dashboard'
+                  element={
                 <>
                   {(patientsError || appointmentsError) && (
                     <div className='error-state' role='alert'>
@@ -734,23 +852,15 @@ const App = () => {
             />
 
             <Route
-              path='/registration'
-              element={
-                <RegistrationForm
-                  key={editingRegistration ? editingRegistration.id : 'new'}
-                  editingRegistration={editingRegistration}
-                  onSaveRegistration={handleSaveRegistration}
-                  onCancelEdit={handleCancelEditRegistration}
-                />
-              }
-            />
-
-            <Route
               path='/registered-data'
               element={
                 <RegisteredData
                   records={registeredPatients}
+                  loading={registrationsLoading}
+                  error={registrationsError}
+                  onRetry={() => setRegistrationsRefreshKey((k) => k + 1)}
                   onEdit={handleEditRegistration}
+                  onDelete={handleDeleteRegistration}
                 />
               }
             />
@@ -779,9 +889,22 @@ const App = () => {
               }
             />
           </Routes>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+
+      {showRegistrationModal && (
+        <RegistrationForm
+          key={editingRegistration ? editingRegistration.id : 'new'}
+          editingRegistration={editingRegistration}
+          isSaving={isSavingRegistration}
+          saveError={registrationSaveError}
+          onSaveRegistration={handleSaveRegistration}
+          onClose={handleCloseRegistration}
+        />
+      )}
+    </>
   );
 };
 

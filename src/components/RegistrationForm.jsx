@@ -213,12 +213,15 @@ const RegistrationForm = (props) => {
     setFormData(initialFormData);
     setErrors({});
     setCurrentStep(1);
-    if (editing) {
-      props.onCancelEdit();
+  };
+
+  const handleOverlayClick = (e) => {
+    if (e.target === e.currentTarget && !props.isSaving && props.onClose) {
+      props.onClose();
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const stepErrors = validate(3);
@@ -227,7 +230,11 @@ const RegistrationForm = (props) => {
       return;
     }
 
-    props.onSaveRegistration(formData);
+    const result = await props.onSaveRegistration(formData);
+    if (result && result.ok === false) {
+      return;
+    }
+
     setFormData(initialFormData);
     setErrors({});
     setCurrentStep(1);
@@ -253,8 +260,32 @@ const RegistrationForm = (props) => {
   }
 
   return (
-    <div className='panel'>
-      <h2>Registration & Medical Information</h2>
+    <div className='modal-overlay' onClick={handleOverlayClick}>
+      <div
+        className='patient-form registration-modal'
+        role='dialog'
+        aria-modal='true'
+      >
+        <div className='registration-modal-header'>
+          <h2>
+            {editing ? 'Edit Registration' : 'Registration & Medical Information'}
+          </h2>
+          <button
+            type='button'
+            className='modal-close-btn'
+            disabled={props.isSaving}
+            onClick={props.onClose}
+            aria-label='Close registration form'
+          >
+            &times;
+          </button>
+        </div>
+
+        {props.saveError && (
+          <p className='form-error' role='alert'>
+            {props.saveError}
+          </p>
+        )}
 
       <div className='step-progress'>
         <div className='step-track'>
@@ -483,6 +514,7 @@ const RegistrationForm = (props) => {
             <button
               type='button'
               className='btn-secondary'
+              disabled={props.isSaving}
               onClick={handleReset}
             >
               Reset
@@ -498,13 +530,23 @@ const RegistrationForm = (props) => {
                 Next →
               </button>
             ) : (
-              <button key='submit-btn' type='submit' className='btn-primary'>
-                {editing ? 'Update' : 'Submit'}
+              <button
+                key='submit-btn'
+                type='submit'
+                className='btn-primary'
+                disabled={props.isSaving}
+              >
+                {props.isSaving
+                  ? 'Saving...'
+                  : editing
+                    ? 'Update'
+                    : 'Submit'}
               </button>
             )}
           </div>
         </div>
       </form>
+      </div>
     </div>
   );
 };
