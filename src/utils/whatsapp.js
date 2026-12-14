@@ -31,13 +31,13 @@ export const openAppointmentWhatsApp = (appointment) => {
   let message;
 
   if (appointment.status === 'Scheduled') {
-    message = `Hello ${appointment.patientName}, your appointment (${appointment.id}) with ${details} is Scheduled. Please arrive 10 minutes early. - HealthCare`;
+    message = `Hello ${appointment.patientName}, your appointment with ${details} is Scheduled. Please arrive 10 minutes early. - HealthCare`;
   } else if (appointment.status === 'Completed') {
-    message = `Hello ${appointment.patientName}, your appointment (${appointment.id}) with ${details} is Completed. Thank you for visiting HealthCare!`;
+    message = `Hello ${appointment.patientName}, your appointment with ${details} is Completed. Thank you for visiting HealthCare!`;
   } else if (appointment.status === 'Cancelled') {
-    message = `Hello ${appointment.patientName}, your appointment (${appointment.id}) with ${details} has been Cancelled. Please contact us to reschedule. - HealthCare`;
+    message = `Hello ${appointment.patientName}, your appointment with ${details} has been Cancelled. Please contact us to reschedule. - HealthCare`;
   } else {
-    message = `Hello ${appointment.patientName}, update for your appointment (${appointment.id}) with ${details}: Status is ${appointment.status}. - HealthCare`;
+    message = `Hello ${appointment.patientName}, update for your appointment with ${details}: Status is ${appointment.status}. - HealthCare`;
   }
 
   openWhatsAppMessage(appointment.patientContact, message);
